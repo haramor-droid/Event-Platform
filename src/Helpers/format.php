@@ -11,9 +11,11 @@ function fmt_time(string $dt): string {
     return (new DateTimeImmutable($dt))-> format('g:i A');
 }
 
-// 3 hours ago
+// in the future ,just now, 2 min ago , 3 hours ago, 4 days ago
 function time_ago(string $dt): string {
  $diff = time() - (new DateTimeImmutable($dt))-> getTimestamp();
+ // for any future events
+ if ($diff < 0) return 'in the future'; 
  if ($diff < 60)   return 'just now';
  if ($diff <3600) return intdiv($diff, 60) . 'min ago';
  if($diff < 86400){$h = intdiv($diff, 3600);

@@ -1,0 +1,5 @@
+
+Options -Indexes -ExecCGI
+<FilesMatch "\.(php|phtml|pht|php[0-9|cgi|pl|py|sh])$">
+ Require all denied
+ <\FilesMatch>
