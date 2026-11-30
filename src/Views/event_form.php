@@ -1,3 +1,14 @@
+<?php
+/**
+ * Event form partial. Included by create_event.php (and later the edit page),
+ * which define these variables first.
+ *
+ * @var array<string,mixed> $f          Form values (see event_defaults())
+ * @var array<int,array>    $categories Rows with category_id and name
+ */
+?>
+
+
 <form method="post" enctype="multipart/form-data">
   <?= csrf_field() ?>
 

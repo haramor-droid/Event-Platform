@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../src/Helpers/auth.php';
 
 // Categories for the interest chips, in table order (same order everywhere)
 $categories = $pdo->query(
@@ -96,6 +97,7 @@ require __DIR__ . '/../src/Views/header.php';
 <?php endif; ?>
 
 <form method="post">
+  <?= csrf_field() ?>
   <div class="mb-3">
     <label for="full_name" class="form-label">Full name</label>
     <input type="text" class="form-control" id="full_name" name="full_name" maxlength="255"

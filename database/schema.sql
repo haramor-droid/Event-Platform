@@ -129,7 +129,8 @@ CREATE TABLE events(
   series_id INT UNSIGNED  NULL, -- NULL for one-off events
   title VARCHAR(200) NOT NULL,
   description TEXT NOT NULL,
-  poster_path VARCHAR(500) NOT NULL,
+  towns VARCHAR(100) NOT NULL,
+  poster_path VARCHAR(500) NULL,
   video_url VARCHAR(500) NULL, -- Not all posts MUST have a promotional video
   venue_name VARCHAR(200) NOT NULL,
   address VARCHAR(300) NOT NULL,
@@ -140,6 +141,7 @@ CREATE TABLE events(
   ticket_note VARCHAR(300) NULL ,
   start_datetime DATETIME NOT NULL,
   end_datetime DATETIME NOT NULL,
+  submitted_at DATETIME NOT NULL,
   status ENUM('draft','pending','published','rejected','removed','cancelled','archived') NOT NULL DEFAULT 'draft',
   cancelled_at DATETIME NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,

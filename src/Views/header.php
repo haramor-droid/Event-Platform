@@ -48,7 +48,7 @@ if ($navUser) {
         ['Saved events',  'saved.php'],
         ['My calendar',   'calendar.php'],
         [$notifLabel,     'notifications.php'],
-        ['Profile',       'profile.php'],
+        ['Attendee profile',       'attendee_profile.php'],
       ];
     }
   }

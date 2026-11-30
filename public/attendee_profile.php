@@ -43,7 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt = $pdo->prepare('UPDATE users SET full_name = ?, email = ? WHERE user_id = ?');
         $stmt->execute([$fullName, $email, $userId]);
         flash_set('account', 'Account details saved.');
-        redirect('profile.php');
+        redirect('attendee_profile.php');
       } catch (PDOException $e) {
         if ((int) $e->errorInfo[1] === 1062) {
           $errors['account'] = 'That email is already registered.';
@@ -60,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     );
     if ($errors['password'] === '') {
       flash_set('password', 'Password changed.');
-      redirect('profile.php');
+      redirect('attendee_profile.php');
     }
 
   } elseif ($section === 'interests') {
@@ -76,7 +76,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       }
       $pdo->commit();
       flash_set('interests', 'Interests saved.');
-      redirect('profile.php');
+      redirect('attendee_profile.php');
     } catch (PDOException $e) {
       if ($pdo->inTransaction()) {
         $pdo->rollBack();

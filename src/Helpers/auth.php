@@ -1,4 +1,3 @@
-
 <?php
  // This file is a helper that holds the login checks in one place, so every page doesnt repeat them
 
@@ -7,8 +6,9 @@
   session_set_cookie_params([
     'httponly'=> true,
     'samesite'=> 'Lax',
-    'path'=> !empty($_SERVER['HTTPS']),
-  ]);
+    'secure' => !empty($_SERVER['HTTPS']),
+    'path'   => '/',
+    ]);
   session_start();
   }
 
