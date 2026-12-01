@@ -50,7 +50,7 @@ function parse_money(string $s): ?string {
 
 // Returns '' when everything is fine, otherwise the first error message.
 // On success it also fills start_datetime, end_datetime, price_min_db and price_max_db.
-function validate_event(array &$f, array $validCategoryIds): string {
+function validate_event(array &$f, array $validCategoryIds, ?string $originalStart = null): string {
   if ($f['title'] === '' || mb_strlen($f['title']) > 200) {
     return 'Please enter a title (max 200 characters).';
   }
@@ -85,13 +85,14 @@ function validate_event(array &$f, array $validCategoryIds): string {
   $endText   = $f['end_date'] . ' ' . $f['end_time'];
   $start = DateTimeImmutable::createFromFormat('!Y-m-d H:i', $startText, $tz);
   $end   = DateTimeImmutable::createFromFormat('!Y-m-d H:i', $endText, $tz);
-
+  $candidate = $start->format('Y-m-d H:i:00');
   if (!$start || !$end
       || $start->format('Y-m-d H:i') !== $startText
       || $end->format('Y-m-d H:i') !== $endText) {
     return 'Please enter valid start and end dates and times.';
   }
-  if ($start < new DateTimeImmutable('now', $tz)) {
+   
+  if ($start < new DateTimeImmutable('now', $tz) && $candidate !== $originalStart) {
     return 'The start date and time cannot be in the past.';
   }
   if ($end < $start) {
@@ -133,3 +134,38 @@ function validate_event(array &$f, array $validCategoryIds): string {
 
   return '';
 }
+
+// Turn a database row into the values the form shows
+function event_form_values(array $row): array {
+  return [
+    'title'       => (string) $row['title'],
+    'category_id' => (int) $row['category_id'],
+    'description' => (string) $row['description'],
+    'video_url'   => (string) ($row['video_url'] ?? ''),
+    'ticket_url'  => (string) ($row['ticket_url'] ?? ''),
+    'ticket_note' => (string) ($row['ticket_note'] ?? ''),
+    'venue_name'  => (string) $row['venue_name'],
+    'address'     => (string) $row['address'],
+    'town'        => (string) $row['town'],
+    'start_date'  => substr($row['start_datetime'], 0, 10),
+    'start_time'  => substr($row['start_datetime'], 11, 5),
+    'end_date'    => substr($row['end_datetime'], 0, 10),
+    'end_time'    => substr($row['end_datetime'], 11, 5),
+    'price_type'  => (string) $row['price_type'],
+    'price_min'   => (string) ($row['price_min'] ?? ''),
+    'price_max'   => (string) ($row['price_max'] ?? ''),
+  ];
+}
+
+// "Free", "N$80.00" or "N$50.00 to N$120.00"
+function price_label(string $type, $min, $max): string {
+  if ($type === 'free') {
+    return 'Free';
+  }
+  $lo = 'N$' . number_format((float) $min, 2, '.', '');
+  if ($type === 'amount') {
+    return $lo;
+  }
+  return $lo . ' to N$' . number_format((float) $max, 2, '.', '');
+}
+
