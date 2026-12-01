@@ -17,6 +17,7 @@ if (isset($_GET['registered'])) {
 
 // Was the form actually submitted?
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+  csrf_check();
   
   // trim removes accidental spaces from the beginning and end, grab what the user posted
   // ?? '', NULL coalescing operator: whether it's empty or missing, use as an empty string
@@ -66,6 +67,7 @@ require __DIR__ . '/../src/Views/header.php'; // Load the new Bootstrap header
 <?php endif; ?>
 
 <form method="post">
+  <?= csrf_field() ?>
   <div class="mb-3">
     <label for="email" class="form-label">Email</label>
     <input type="email" class="form-control" id="email" name="email" maxlength="100"
