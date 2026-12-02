@@ -1,26 +1,37 @@
 <?php
 /**
- * Event form partial. Included by create_event.php (and later the edit page),
- * which define these variables first.
+ * Event form partial, included by create_event.php and edit_event.php.
  *
- * @var array<string,mixed> $f          Form values (see event_defaults())
- * @var array<int,array>    $categories Rows with category_id and name
+ * @var array $f          Form values (see event_defaults())
+ * @var array $categories Rows with category_id and name
+ * Optional, set before including:
+ * @var array   $formButtons     Rows of [value, label, button class]
+ * @var ?string $currentPoster   File name of the poster already saved
+ * @var bool    $showLockedNotes Show "reviewed before they go live" under the locked fields
+ * @var string  $dateMin         Earliest date the date pickers allow
  */
+$formButtons     = $formButtons     ?? [['draft', 'Save draft', 'btn-outline-dark'],
+                                        ['submit', 'Submit for approval', 'btn-dark']];
+$currentPoster   = $currentPoster   ?? null;
+$showLockedNotes = $showLockedNotes ?? false;
+$dateMin         = $dateMin         ?? date('Y-m-d');
+$lockNote        = 'Changes to this field are reviewed before they go live.';
 ?>
-
-
 <form method="post" enctype="multipart/form-data">
   <?= csrf_field() ?>
 
   <div class="mb-3">
     <label for="title" class="form-label">Title</label>
-    <input type="text" class="form-control" id="title" name="title" maxlength="200"
-           required value="<?= htmlspecialchars($f['title']) ?>">
+    <input type="text" class="form-control" id="title" name="title" maxlength="200" required
+           <?= $showLockedNotes ? 'aria-describedby="lock-title"' : '' ?>
+           value="<?= htmlspecialchars($f['title']) ?>">
+    <?php if ($showLockedNotes): ?><div id="lock-title" class="form-text"><?= $lockNote ?></div><?php endif; ?>
   </div>
 
   <div class="mb-3">
     <label for="category_id" class="form-label">Category</label>
-    <select class="form-select" id="category_id" name="category_id" required>
+    <select class="form-select" id="category_id" name="category_id" required
+            <?= $showLockedNotes ? 'aria-describedby="lock-category"' : '' ?>>
       <option value="">Choose a category</option>
       <?php foreach ($categories as $c): $id = (int) $c['category_id']; ?>
         <option value="<?= $id ?>" <?= $id === (int) $f['category_id'] ? 'selected' : '' ?>>
@@ -28,19 +39,30 @@
         </option>
       <?php endforeach; ?>
     </select>
+    <?php if ($showLockedNotes): ?><div id="lock-category" class="form-text"><?= $lockNote ?></div><?php endif; ?>
   </div>
 
   <div class="mb-3">
     <label for="description" class="form-label">Description</label>
     <textarea class="form-control" id="description" name="description" rows="5"
-              maxlength="5000" required><?= htmlspecialchars($f['description']) ?></textarea>
+              maxlength="5000" required
+              <?= $showLockedNotes ? 'aria-describedby="lock-description"' : '' ?>><?= htmlspecialchars($f['description']) ?></textarea>
+    <?php if ($showLockedNotes): ?><div id="lock-description" class="form-text"><?= $lockNote ?></div><?php endif; ?>
   </div>
 
   <div class="mb-3">
-    <label for="poster" class="form-label">Poster <small>(required to submit for approval)</small></label>
+    <label for="poster" class="form-label">
+      <?= $currentPoster ? 'Replace poster (optional)' : 'Poster <small>(required to submit for approval)</small>' ?>
+    </label>
+    <?php if ($currentPoster): ?>
+      <img src="uploads/<?= htmlspecialchars($currentPoster) ?>" alt="Current poster for this event"
+           width="120" class="rounded d-block mb-2">
+    <?php endif; ?>
     <input type="file" class="form-control" id="poster" name="poster"
-           accept="image/jpeg,image/png,image/webp" aria-describedby="poster-help">
+           accept="image/jpeg,image/png,image/webp"
+           aria-describedby="poster-help<?= $showLockedNotes ? ' lock-poster' : '' ?>">
     <div id="poster-help" class="form-text">JPG, PNG or WebP, up to 5MB.</div>
+    <?php if ($showLockedNotes): ?><div id="lock-poster" class="form-text"><?= $lockNote ?></div><?php endif; ?>
   </div>
 
   <div class="mb-3">
@@ -88,12 +110,12 @@
     <div class="col-6">
       <label for="start_date" class="form-label">Start date</label>
       <input type="date" class="form-control" id="start_date" name="start_date"
-             min="<?= date('Y-m-d') ?>" required value="<?= htmlspecialchars($f['start_date']) ?>">
+             min="<?= htmlspecialchars($dateMin) ?>" required value="<?= htmlspecialchars($f['start_date']) ?>">
     </div>
     <div class="col-6">
       <label for="end_date" class="form-label">End date</label>
       <input type="date" class="form-control" id="end_date" name="end_date"
-             min="<?= date('Y-m-d') ?>" required value="<?= htmlspecialchars($f['end_date']) ?>">
+             min="<?= htmlspecialchars($dateMin) ?>" required value="<?= htmlspecialchars($f['end_date']) ?>">
     </div>
     <div class="col-6">
       <label for="start_time" class="form-label">Start time</label>
@@ -129,10 +151,14 @@
     </div>
   </fieldset>
 
-  <!-- Save draft comes first, so pressing Enter in a field saves a draft, never a submission -->
+  <!-- The first button is the safe one, so pressing Enter in a field never submits for approval -->
   <div class="row g-2">
-    <div class="col-6"><button class="btn btn-outline-dark w-100" name="action" value="draft">Save draft</button></div>
-    <div class="col-6"><button class="btn btn-dark w-100" name="action" value="submit">Submit for approval</button></div>
+    <?php foreach ($formButtons as [$val, $label, $cls]): ?>
+      <div class="col-<?= count($formButtons) === 1 ? '12' : '6' ?>">
+        <button class="btn <?= htmlspecialchars($cls) ?> w-100" name="action"
+                value="<?= htmlspecialchars($val) ?>"><?= htmlspecialchars($label) ?></button>
+      </div>
+    <?php endforeach; ?>
   </div>
 </form>
 
