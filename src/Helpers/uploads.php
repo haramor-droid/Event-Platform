@@ -77,13 +77,29 @@ function save_poster(array $file): array {
   imagecopyresampled($dst, $src, 0, 0, 0, 0, $nw, $nh, $w, $h);
 
   // A random name with a fixed extension, so the upload can never run as code
-  $name = bin2hex(random_bytes(16)) . ($webp ? '.webp' : '.jpg');
+   $name = bin2hex(random_bytes(16)) . ($webp ? '.webp' : '.jpg');
   $path = poster_dir() . '/' . $name;
   $ok   = $webp ? imagewebp($dst, $path, 80) : imagejpeg($dst, $path, 82);
 
   if (!$ok) {
     return [null, 'The poster could not be saved. Please try again.'];
   }
+
+  // A small copy for list pages
+  $tw    = min($nw, 480);
+  $th    = max(1, (int) round($nh * $tw / $nw));
+  $thumb = imagecreatetruecolor($tw, $th);
+  if ($webp) {
+    imagealphablending($thumb, false);
+    imagesavealpha($thumb, true);
+    imagefill($thumb, 0, 0, imagecolorallocatealpha($thumb, 255, 255, 255, 127));
+  } else {
+    imagefill($thumb, 0, 0, imagecolorallocate($thumb, 255, 255, 255));
+  }
+  imagecopyresampled($thumb, $dst, 0, 0, 0, 0, $tw, $th, $nw, $nh);
+  $thumbPath = poster_dir() . '/t_' . $name;
+  $webp ? imagewebp($thumb, $thumbPath, 75) : imagejpeg($thumb, $thumbPath, 78);
+
   return [$name, ''];
 }
 
