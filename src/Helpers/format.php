@@ -56,6 +56,33 @@ function status_badge(string $status): array {
   return $map[$status] ?? [ucfirst($status), 'text-bg-secondary'];
 }
 
+// A GET value as a string (an array or missing value becomes '')
+function get_str(string $key): string {
+  $v = $_GET[$key] ?? '';
+  return is_string($v) ? $v : '';
+}
+
+// "22 Nov 2026, 7:00 PM to 10:00 PM"
+function fmt_range(string $start, string $end): string {
+  $s = new DateTimeImmutable($start);
+  $e = new DateTimeImmutable($end);
+  if ($start === $end) {
+    return $s->format('j M Y, g:i A');
+  }
+  if ($s->format('Y-m-d') === $e->format('Y-m-d')) {
+    return $s->format('j M Y, g:i A') . ' to ' . $e->format('g:i A');
+  }
+  return $s->format('j M Y, g:i A') . ' to ' . $e->format('j M Y, g:i A');
+}
+
+// The address of the public folder, for share links
+function base_url(): string {
+  $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+  $host   = $_SERVER['HTTP_HOST'] ?? 'localhost';
+  $dir    = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '')), '/');
+  return $scheme . '://' . $host . $dir;
+}
+
 
 
 
