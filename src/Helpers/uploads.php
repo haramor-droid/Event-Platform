@@ -102,12 +102,19 @@ function save_poster(array $file): array {
 
   return [$name, ''];
 }
-
 function delete_poster(?string $name): void {
   if ($name && preg_match('/^[a-f0-9]{32}\.(webp|jpg)$/', $name)) {
-    $file = poster_dir() . '/' . $name;
-    if (is_file($file)) {
-      unlink($file);
+    foreach ([$name, 't_' . $name] as $file) {
+      $path = poster_dir() . '/' . $file;
+      if (is_file($path)) {
+        unlink($path);
+      }
     }
   }
 }
+
+// The small copy if it exists (posters uploaded before today only have the full one)
+function poster_thumb(string $name): string {
+  return is_file(poster_dir() . '/t_' . $name) ? 't_' . $name : $name;
+}
+
