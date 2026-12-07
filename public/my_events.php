@@ -4,6 +4,9 @@ require_once __DIR__ . '/../src/Helpers/auth.php';
 require_once __DIR__ . '/../src/Helpers/format.php';
 require_once __DIR__ . '/../src/Models/Event.php';
 
+require_once __DIR__ . '/../src/Models/Discovery.php';
+archive_due_events($pdo);
+
 $user        = require_role($pdo, 'organiser');
 $organiserId = current_organiser_id($pdo, (int) $user['user_id']);
 if ($organiserId === null) {
