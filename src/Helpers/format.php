@@ -83,6 +83,11 @@ function base_url(): string {
   return $scheme . '://' . $host . $dir;
 }
 
+// Sun 22 Nov 2026
+function fmt_day(string $dt): string {
+  return (new DateTimeImmutable($dt))->format('D j M Y');
+}
+
 
 
 

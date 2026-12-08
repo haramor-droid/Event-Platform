@@ -5,6 +5,8 @@ require_once __DIR__ . '/../src/Helpers/events.php';
 require_once __DIR__ . '/../src/Helpers/format.php';
 require_once __DIR__ . '/../src/Helpers/uploads.php';
 require_once __DIR__ . '/../src/Models/Discovery.php';
+require_once __DIR__ . '/../src/Helpers/ui.php';
+require_once __DIR__ . '/../src/Models/Saved.php';
 
 archive_due_events($pdo);
 
@@ -52,6 +54,12 @@ $top = (!$filtersOn && $limit === 12) ? top_weekly_events($pdo) : [];
 $viewer = current_user($pdo);
 $mine   = ($viewer && $viewer['role'] === 'attendee')
   ? user_interest_ids($pdo, (int) $viewer['user_id']) : [];
+
+$canSave = $viewer === null || $viewer['role'] !== 'admin';
+$flags   = ($viewer && $canSave)
+  ? user_flags($pdo, (int) $viewer['user_id'], array_map('intval', array_column($rows, 'event_id')))
+  : ['saved' => [], 'cal' => []];
+$back = current_back();
 
 $pageTitle = 'Events';
 require __DIR__ . '/../src/Views/header.php';
