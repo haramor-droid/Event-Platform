@@ -5,6 +5,8 @@ require_once __DIR__ . '/../src/Helpers/events.php';
 require_once __DIR__ . '/../src/Helpers/format.php';
 require_once __DIR__ . '/../src/Helpers/uploads.php';
 require_once __DIR__ . '/../src/Models/Discovery.php';
+require_once __DIR__ . '/../src/Helpers/ui.php';
+require_once __DIR__ . '/../src/Models/Saved.php';
 
 archive_due_events($pdo);
 
@@ -31,6 +33,13 @@ if ($public && !$isOwner && !$isAdmin) {
 
 $links   = $public ? organiser_links($pdo, (int) $e['organiser_id']) : [];
 $similar = $public ? similar_events($pdo, (int) $e['category_id'], $id) : [];
+
+$canAct  = $viewer === null || $viewer['role'] !== 'admin';
+$flags   = ($viewer && $canAct) ? user_flags($pdo, (int) $viewer['user_id'], [$id]) : ['saved' => [], 'cal' => []];
+$isSaved = in_array($id, $flags['saved'], true);
+$inCal   = in_array($id, $flags['cal'], true);
+$open    = $e['status'] === 'published' && $e['end_datetime'] >= event_now();
+
 
 $pageUrl   = base_url() . '/event.php?id=' . $id;
 $priceText = price_label($e['price_type'], $e['price_min'], $e['price_max']);
@@ -96,7 +105,14 @@ require __DIR__ . '/../src/Views/header.php';
     <a class="btn btn-outline-dark" href="<?= htmlspecialchars($shareUrl) ?>" target="_blank" rel="noopener noreferrer">
       <i class="bi bi-share" aria-hidden="true"></i> Share</a>
   <?php endif; ?>
-  <!-- Step 7: the Save and Add to calendar buttons go here -->
+
+    <?php if ($canAct && $public && ($open || $isSaved)): ?>
+    <?= toggle_button('save', $id, $isSaved, $viewer, current_back()) ?>
+  <?php endif; ?>
+  <?php if ($canAct && $public && ($open || $inCal)): ?>
+    <?= toggle_button('calendar', $id, $inCal, $viewer, current_back()) ?>
+  <?php endif; ?>
+
 </div>
 
 <?php if ($e['ticket_note']): ?>

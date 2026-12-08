@@ -61,7 +61,7 @@ $flags   = ($viewer && $canSave)
   : ['saved' => [], 'cal' => []];
 $back = current_back();
 
-$pageTitle = 'Events';
+$pageTitle = 'Event';
 require __DIR__ . '/../src/Views/header.php';
 ?>
 
@@ -197,6 +197,15 @@ require __DIR__ . '/../src/Views/header.php';
             <div class="d-flex flex-wrap gap-1 mt-2">
               <?php if ($cancelled): ?><span class="badge text-bg-danger">Cancelled</span><?php endif; ?>
               <?php if ($matches): ?><span class="badge text-bg-light border">Matches your interests</span><?php endif; ?>
+            </div>
+          <?php endif; ?>
+                    <?php
+            $rid     = (int) $r['event_id'];
+            $isSaved = in_array($rid, $flags['saved'], true);
+            if ($canSave && (!$cancelled || $isSaved)):
+          ?>
+            <div class="text-end mt-2 position-relative" style="z-index:2">
+              <?= toggle_button('save', $rid, $isSaved, $viewer, $back) ?>
             </div>
           <?php endif; ?>
         </div>
