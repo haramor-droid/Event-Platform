@@ -1,24 +1,15 @@
 <?php
- session_start();
+require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../src/Helpers/auth.php';
 
- // Clearing all session data
- $_SESSION=[];
+// A link or the address bar does nothing: logging out needs the button's POST and its CSRF token
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+  redirect('index.php');
+}
 
- //Delete the session cookie in the browser
-
- if(ini_get('session.use_cookies')){
-    $p = session_get_cookie_params();
-    setcookie(session_name(), '',[
-       'expires'=> time() -42000,
-       'path' => $p['path'],
-       'domain' => $p['domain'],
-       'secure' => $p['secure'],
-       'httponly' => $p['httponly'],
-       'samesite'=> 'Lax',
-    ]);
- }
-
- // End the session on the server, then go back to the login
- session_destroy();
- header('Location: login.php');
- exit;
+start_secure_session();
+$sent = post_str('csrf');
+if ($sent !== '' && !empty($_SESSION['csrf']) && hash_equals($_SESSION['csrf'], $sent)) {
+  end_session();
+}
+redirect('login.php?loggedout=1');

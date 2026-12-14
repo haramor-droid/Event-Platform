@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../src/Helpers/auth.php';
+start_secure_session();
 
 // Categories for the interest chips, in table order (same order everywhere)
 $categories = $pdo->query(
