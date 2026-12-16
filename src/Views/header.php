@@ -5,6 +5,9 @@ require_once __DIR__ . '/../Models/Reminders.php';
 
 $pageTitle = $pageTitle ?? 'Events';
 $navUser   = current_user($pdo);
+if ($navUser && !headers_sent()) {
+  header('Cache-Control: no-store');    // private pages must not be shown from the cache after logout
+}
 $current   = basename($_SERVER['SCRIPT_NAME']);
 
 $menuName = 'Menu';
