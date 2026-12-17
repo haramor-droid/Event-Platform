@@ -142,6 +142,7 @@ CREATE TABLE events(
   start_datetime DATETIME NOT NULL,
   end_datetime DATETIME NOT NULL,
   submitted_at DATETIME  NULL,
+  archived_by_suspension TINYINT(1) NOT NULL DEFAULT 0, -- new update
   status ENUM('draft','pending','published','rejected','removed','cancelled','archived') NOT NULL DEFAULT 'draft',
   cancelled_at DATETIME NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
