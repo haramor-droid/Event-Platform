@@ -30,6 +30,15 @@ $categories = $pdo->query(
 )->fetchAll();
 $validIds = array_map('intval', array_column($categories, 'category_id'));
 
+// A category the admin hid later must still work for events that already use it
+if (!in_array((int) $row['category_id'], $validIds, true)) {
+  $cur = $pdo->prepare('SELECT category_id, name FROM categories WHERE category_id = ?');
+  $cur->execute([(int) $row['category_id']]);
+  if ($hidden = $cur->fetch()) {
+    $validIds[]   = (int) $hidden['category_id'];
+  }
+}
+
 // Buttons for the form, by status
 $formButtons = [
   'draft'     => [['draft', 'Save draft', 'btn-outline-dark'], ['submit', 'Submit for approval', 'btn-dark']],
