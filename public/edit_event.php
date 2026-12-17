@@ -35,6 +35,7 @@ if (!in_array((int) $row['category_id'], $validIds, true)) {
   $cur = $pdo->prepare('SELECT category_id, name FROM categories WHERE category_id = ?');
   $cur->execute([(int) $row['category_id']]);
   if ($hidden = $cur->fetch()) {
+    $categories[] = $hidden;
     $validIds[]   = (int) $hidden['category_id'];
   }
 }
