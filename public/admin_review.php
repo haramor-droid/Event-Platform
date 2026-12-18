@@ -31,8 +31,8 @@ require __DIR__ . '/../src/Views/header.php';
   <span class="badge <?= $cls ?>"><?= $label ?></span>
 </div>
 
-<?php if ($ok): ?><div class="alert alert-success"><?= htmlspecialchars($ok) ?></div><?php endif; ?>
-<?php if ($err): ?><div class="alert alert-danger"><?= htmlspecialchars($err) ?></div><?php endif; ?>
+<?php if ($ok): ?><div class="alert alert-success" role="status"><?= htmlspecialchars($ok) ?></div><?php endif; ?>
+<?php if ($err): ?><div class="alert alert-danger" role="alert"><?= htmlspecialchars($err) ?></div><?php endif; ?>
 
 <?php if ($r['poster_path']): ?>
   <img src="uploads/<?= htmlspecialchars($r['poster_path']) ?>" alt="Poster for <?= htmlspecialchars($r['title']) ?>"

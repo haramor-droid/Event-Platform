@@ -32,8 +32,8 @@ require __DIR__ . '/../src/Views/header.php';
 ?>
 <h1 class="h3 mb-3">Categories</h1>
 
-<?php if ($ok): ?><div class="alert alert-success"><?= htmlspecialchars($ok) ?></div><?php endif; ?>
-<?php if ($err): ?><div class="alert alert-danger"><?= htmlspecialchars($err) ?></div><?php endif; ?>
+<?php if ($ok): ?><div class="alert alert-success" role="status"><?= htmlspecialchars($ok) ?></div><?php endif; ?>
+<?php if ($err): ?><div class="alert alert-danger" role="alert"><?= htmlspecialchars($err) ?></div><?php endif; ?>
 
 <section class="card mb-3"><div class="card-body">
   <h2 class="h5">Add a category</h2>

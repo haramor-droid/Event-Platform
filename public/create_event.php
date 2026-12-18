@@ -72,8 +72,8 @@ require __DIR__ . '/../src/Views/header.php';
   <a href="my_events.php" class="btn btn-outline-secondary btn-sm">Cancel</a>
 </div>
 
-<?php if ($ok): ?><div class="alert alert-success"><?= htmlspecialchars($ok) ?></div><?php endif; ?>
-<?php if ($message): ?><div class="alert alert-danger"><?= htmlspecialchars($message) ?></div><?php endif; ?>
+<?php if ($ok): ?><div class="alert alert-success" role="status"><?= htmlspecialchars($ok) ?></div><?php endif; ?>
+<?php if ($message): ?><div class="alert alert-danger" role="alert"><?= htmlspecialchars($message) ?></div><?php endif; ?>
 
 <?php require __DIR__ . '/../src/Views/event_form.php'; ?>
 <?php require __DIR__ . '/../src/Views/footer.php'; ?>

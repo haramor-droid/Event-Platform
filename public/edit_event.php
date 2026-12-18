@@ -113,7 +113,7 @@ require __DIR__ . '/../src/Views/header.php';
   <a href="my_events.php" class="btn btn-outline-secondary btn-sm">Cancel</a>
 </div>
 
-<?php if ($message): ?><div class="alert alert-danger"><?= htmlspecialchars($message) ?></div><?php endif; ?>
+<?php if ($message): ?><div class="alert alert-danger" role="alert"><?= htmlspecialchars($message) ?></div><?php endif; ?>
 
 <?php if ($row['status'] === 'published'): ?>
   <div class="alert alert-info">
@@ -126,9 +126,9 @@ require __DIR__ . '/../src/Views/header.php';
     This event is waiting for review. Your changes go into the same submission, and it keeps its place in the queue.
   </div>
 <?php elseif ($row['status'] === 'rejected'): ?>
-  <div class="alert alert-warning">Rejected. Reason: <?= htmlspecialchars($reason) ?><br>Fix the points above and resubmit.</div>
+  <div class="alert alert-warning" role="alert"">Rejected. Reason: <?= htmlspecialchars($reason) ?><br>Fix the points above and resubmit.</div>
 <?php elseif ($row['status'] === 'removed'): ?>
-  <div class="alert alert-warning">Removed. Reason: <?= htmlspecialchars($reason) ?><br>Correct the listing and resubmit it for approval.</div>
+  <div class="alert alert-warning" role="alert"">Removed. Reason: <?= htmlspecialchars($reason) ?><br>Correct the listing and resubmit it for approval.</div>
 <?php endif; ?>
 
 <?php require __DIR__ . '/../src/Views/event_form.php'; ?>

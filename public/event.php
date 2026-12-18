@@ -61,7 +61,7 @@ require __DIR__ . '/../src/Views/header.php';
 <a href="index.php">← Back</a>
 
 <?php if (!$public): ?>
-  <div class="alert alert-warning mt-2" role="alert">
+  <div class="alert alert-warning" role="alert" mt-2" role="alert">
     <strong>Preview only.</strong> This event is <?= htmlspecialchars($e['status']) ?> and cannot be seen by the public.
   </div>
 <?php elseif ($e['status'] === 'cancelled'): ?>

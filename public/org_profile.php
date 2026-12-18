@@ -115,8 +115,8 @@ require __DIR__ . '/../src/Views/header.php';
 
 <section class="card mb-3"><div class="card-body">
   <h2 class="h5">Organisation</h2>
-  <?php if ($errors['organisation']): ?><div class="alert alert-danger"><?= htmlspecialchars($errors['organisation']) ?></div>
-  <?php elseif ($ok['organisation']): ?><div class="alert alert-success"><?= htmlspecialchars($ok['organisation']) ?></div><?php endif; ?>
+  <?php if ($errors['organisation']): ?><div class="alert alert-danger" role="alert"><?= htmlspecialchars($errors['organisation']) ?></div>
+  <?php elseif ($ok['organisation']): ?><div class="alert alert-success" role="status"><?= htmlspecialchars($ok['organisation']) ?></div><?php endif; ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="section" value="organisation">
@@ -146,8 +146,8 @@ require __DIR__ . '/../src/Views/header.php';
 
 <section class="card mb-3"><div class="card-body">
   <h2 class="h5">Password</h2>
-  <?php if ($errors['password']): ?><div class="alert alert-danger"><?= htmlspecialchars($errors['password']) ?></div>
-  <?php elseif ($ok['password']): ?><div class="alert alert-success"><?= htmlspecialchars($ok['password']) ?></div><?php endif; ?>
+  <?php if ($errors['password']): ?><div class="alert alert-danger" role="alert"><?= htmlspecialchars($errors['password']) ?></div>
+  <?php elseif ($ok['password']): ?><div class="alert alert-success" role="status"><?= htmlspecialchars($ok['password']) ?></div><?php endif; ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="section" value="password">
@@ -172,8 +172,8 @@ require __DIR__ . '/../src/Views/header.php';
 
 <section class="card mb-3"><div class="card-body">
   <h2 class="h5">Social links <small class="text-muted">(optional)</small></h2>
-  <?php if ($errors['links']): ?><div class="alert alert-danger"><?= htmlspecialchars($errors['links']) ?></div>
-  <?php elseif ($ok['links']): ?><div class="alert alert-success"><?= htmlspecialchars($ok['links']) ?></div><?php endif; ?>
+  <?php if ($errors['links']): ?><div class="alert alert-danger" role="alert"><?= htmlspecialchars($errors['links']) ?></div>
+  <?php elseif ($ok['links']): ?><div class="alert alert-success" role="status"><?= htmlspecialchars($ok['links']) ?></div><?php endif; ?>
 
   <?php foreach ($links as $l): ?>
     <form method="post" class="d-flex align-items-center gap-2 mb-2">

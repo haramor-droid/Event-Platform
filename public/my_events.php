@@ -65,8 +65,8 @@ require __DIR__ . '/../src/Views/header.php';
   <div class="text-muted"><?= htmlspecialchars($org['org_name'] ?? '') ?></div>
 </div>
 
-<?php if ($ok): ?><div class="alert alert-success"><?= htmlspecialchars($ok) ?></div><?php endif; ?>
-<?php if ($err): ?><div class="alert alert-danger"><?= htmlspecialchars($err) ?></div><?php endif; ?>
+<?php if ($ok): ?><div class="alert alert-success" role="status"><?= htmlspecialchars($ok) ?></div><?php endif; ?>
+<?php if ($err): ?><div class="alert alert-danger" role="alert"><?= htmlspecialchars($err) ?></div><?php endif; ?>
 
 <div class="row g-2 mb-3 text-center">
   <div class="col-4"><div class="border rounded p-2">

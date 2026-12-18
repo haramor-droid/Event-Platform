@@ -42,8 +42,8 @@ require __DIR__ . '/../src/Views/header.php';
 ?>
 <h1 class="h3 mb-3">Users</h1>
 
-<?php if ($ok): ?><div class="alert alert-success"><?= htmlspecialchars($ok) ?></div><?php endif; ?>
-<?php if ($err): ?><div class="alert alert-danger"><?= htmlspecialchars($err) ?></div><?php endif; ?>
+<?php if ($ok): ?><div class="alert alert-success" role="status"><?= htmlspecialchars($ok) ?></div><?php endif; ?>
+<?php if ($err): ?><div class="alert alert-danger" role="alert"><?= htmlspecialchars($err) ?></div><?php endif; ?>
 
 <form method="get" action="admin_users.php" class="mb-3" role="search">
   <input type="hidden" name="status" value="<?= htmlspecialchars($filter) ?>">

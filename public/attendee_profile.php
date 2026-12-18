@@ -99,8 +99,8 @@ require __DIR__ . '/../src/Views/header.php';
 
 <section class="card mb-3"><div class="card-body">
   <h2 class="h5">Account</h2>
-  <?php if ($errors['account']): ?><div class="alert alert-danger"><?= htmlspecialchars($errors['account']) ?></div>
-  <?php elseif ($ok['account']): ?><div class="alert alert-success"><?= htmlspecialchars($ok['account']) ?></div><?php endif; ?>
+  <?php if ($errors['account']): ?><div class="alert alert-danger" role="alert"><?= htmlspecialchars($errors['account']) ?></div>
+  <?php elseif ($ok['account']): ?><div class="alert alert-success" role="status"><?= htmlspecialchars($ok['account']) ?></div><?php endif; ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="section" value="account">
@@ -120,8 +120,8 @@ require __DIR__ . '/../src/Views/header.php';
 
 <section class="card mb-3"><div class="card-body">
   <h2 class="h5">Password</h2>
-  <?php if ($errors['password']): ?><div class="alert alert-danger"><?= htmlspecialchars($errors['password']) ?></div>
-  <?php elseif ($ok['password']): ?><div class="alert alert-success"><?= htmlspecialchars($ok['password']) ?></div><?php endif; ?>
+  <?php if ($errors['password']): ?><div class="alert alert-danger" role="alert"><?= htmlspecialchars($errors['password']) ?></div>
+  <?php elseif ($ok['password']): ?><div class="alert alert-success" role="status"><?= htmlspecialchars($ok['password']) ?></div><?php endif; ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="section" value="password">
@@ -146,8 +146,8 @@ require __DIR__ . '/../src/Views/header.php';
 
 <section class="card mb-3"><div class="card-body">
   <h2 class="h5">Interests</h2>
-  <?php if ($errors['interests']): ?><div class="alert alert-danger"><?= htmlspecialchars($errors['interests']) ?></div>
-  <?php elseif ($ok['interests']): ?><div class="alert alert-success"><?= htmlspecialchars($ok['interests']) ?></div><?php endif; ?>
+  <?php if ($errors['interests']): ?><div class="alert alert-danger" role="alert"><?= htmlspecialchars($errors['interests']) ?></div>
+  <?php elseif ($ok['interests']): ?><div class="alert alert-success" role="status"><?= htmlspecialchars($ok['interests']) ?></div><?php endif; ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="section" value="interests">
