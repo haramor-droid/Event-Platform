@@ -7,7 +7,7 @@
 * **Author:** PJ-Amor Harakuta (224063596)
 * **Industry Supervisor:** Samuel Moyo
 * **Version:** 0.4 (Draft)
-* **Date:** 2 November 2026
+* **Date:** 18 December 2026
 * **Status:** Draft. Not yet reviewed or approved by the industry supervisor.
 
 **Priority Legend:**
@@ -91,7 +91,7 @@ The people who look after the content. They review submitted listings, remove in
 | BR-05 | **Acceptable content.** Real, lawful events only. Adult/explicit events are not accepted. |
 | BR-06 | **Locked/Editable fields.** Once published, core details (poster, title, category, description) are locked. Logistics (venue, date, time, price, links) remain editable. |
 | BR-07 | **Re-approval on change.** Changing a locked field returns the listing to Pending Approval. |
-| BR-08 | **Logged edits.** Every editable change is logged, and users who saved the event or added it to their calendar are notified. |
+| BR-08 | **Logged edits.** Every editable change is logged, and users who saved the event or added it to their calendar are notified when the location (venue, address or town), date or time changes. Other editable changes (price, links) are logged only. |
 | BR-09 | **Cancelled events.** A cancelled event stays in the discovery feed, labelled Cancelled, for 24 hours after the cancellation, or until the start of its event date if that comes sooner. After that it leaves the feed. The event page keeps working by direct link, with a clear Cancelled banner, until the original event date has passed, then the listing is archived the following day. A cancelled event stays in the saved list of anyone who saved it, labelled Cancelled, until they remove it or it is archived. Users who saved the event or added it to their calendar are notified. The 24 hour period is a setting, not a fixed value. |
 | BR-10 | **Recurring events.** Approved once as a series. Occurrences move through the lifecycle individually. |
 | BR-11 | **Keeping series current.** Prompt organisers every 3 months to confirm a series is still running. |
@@ -113,8 +113,8 @@ The people who look after the content. They review submitted listings, remove in
 | UR-01 | Register, log in, and manage profile.                                                                    | [M] |
 | UR-02 | Select interests to highlight matching events in discovery.                                              | [M] |
 | UR-03 | Browse current and upcoming events without needing an account.                                                                      | [M] |
-| UR-04 | Search for events and filter by category, date, and location.                                            | [M] |
-| UR-05 | Open an event page showing poster, title, category, description, date, time, venue name, full address,price, and organiser. | [M] |
+| UR-04 | Search for events and filter by category, date, and location (town).                                  | [M] |
+| UR-05 | Open an event page showing poster, title, category, description, date, time, venue name, full address, town, price, and organiser. | [M] |
 | UR-06 | Save/unsave events and view a list of saved events.                                                      | [M] |
 | UR-07 | Follow an external ticket link provided by the organiser.                                                | [S] |
 | UR-08 | Open the event's location in an external map (such as Google Maps) using a link built from the venue name and address. | [S] |
@@ -125,14 +125,14 @@ The people who look after the content. They review submitted listings, remove in
 | UR-13 | See the organiser's social media links.                                                                  | [C] |
 | UR-14 | See suggestions of similar events on an event page.                                                      | [C] |
 | UR-15 | Reset a forgotten password.                                                                              | [Cond] |
-| UR-16 | Receive notifications on their phone outside the platform. eb push is the preferred option, with SMS or email as alternatives.                                   | [Cond] |
+| UR-16 | Receive notifications on their phone outside the platform. Web push is the preferred option, with SMS or email as alternatives.                                   | [Cond] |
 | UR-17 | View a notification panel with an unread count, and mark notifications as read.                          | [S] |
 | UR-18 | Share an event through a link or share button (for example on WhatsApp). The shared link shows the event title and poster as a preview. | [S] |
 #### 6.3 Organiser Requirements
 | ID    | Requirement                                                                                                   | Priority |
 |-------|---------------------------------------------------------------------------------------------------------------|----------|
 | OR-01 | Register, log in, and manage an organisation profile.                                                         | [M] |
-| OR-02 | Create an event listing with title, category, description, date, time, venue name, full address,price(an amount,a range or free) and a required poster image. | [M] |
+| OR-02 | Create an event listing with title, category, description, date, time, venue name, full address, town, price (an amount, a range or free) and a required poster image. | [M] |
 | OR-03 | Save a listing as a draft and submit for approval.                                                            | [M] |
 | OR-04 | See the status of listings, and rejection reasons.                                                            | [M] |
 | OR-05 | View and manage active and archived listings.                                                                 | [M] |
@@ -161,7 +161,7 @@ The people who look after the content. They review submitted listings, remove in
 | AR-04 | Remove a published listing (with a reason) and restore it later.              | [M] |
 | AR-05 | Archive outdated or invalid listings manually.                                | [M] |
 | AR-06 | Manage the list of event categories.                                          | [S] |
-| AR-07 | Suspend and reactivate user/organiser accounts.Suspending an organiser archives their live listings                               | [S] |
+| AR-07 | Suspend and reactivate user/organiser accounts. Suspending an organiser archives their live listings.                            | [S] |
 | AR-08 | View a monitoring dashboard of recent activity (new subs, edits, removals).   | [S] |
 | AR-09 | Mark organisers as "trusted" to bypass approval (but still allow removal).    | [C] |
 
@@ -269,7 +269,6 @@ The people who look after the content. They review submitted listings, remove in
 5. After the event date has passed, the listing is archived the following day.
 
 *(Alternative: if the organiser undoes the cancellation, the listing returns to Published without approval and users who saved it are told it is back on).*
-Alternative path: if the organiser undoes the cancellation, the listing returns to Published without approval and users who saved it are told it is back on.
 
 **WF-06: Monitoring and removal (Admin)**
 1. Admin checks monitoring view for new submissions/edits.
@@ -306,7 +305,7 @@ Alternative path: if the organiser undoes the cancellation, the listing returns 
 ---
 
 ### 11. External Integrations
-The external integrations are still being researched and will be completed in the next version of this document (see GitHub issues #2, #3 and #4). Until then, none of them is a firm requirement.
+No external integration is a firm requirement for the MVP. All notifications stay in-platform. SMS, email and web push (UR-16), a payment gateway for publishing fees (OR-19, OQ-02) and password-reset email (UR-15) are conditional and were not built. They depend on hosting and are open questions OQ-02 to OQ-04 and OQ-13.
 
 
 ### 12. Scope and Limitations
@@ -333,18 +332,18 @@ The external integrations are still being researched and will be completed in th
 * In-platform notifications and reminders are seen when the user next opens the site. They are not instant alerts.
 * Editable fields such as the venue and ticket link change without review. The monitoring view and the administrator's removal powers are the safeguard.
 * One organisation is one account. Collaboration between organisations is a possible future feature.
-* The user survey had 26 usable responses (23 attendees and 6 organisers, 3 of whom also attend events), mostly young phone users reached through friends.It is indicative and not representative
+* The user survey had 26 usable responses (23 attendees and 6 organisers, 3 of whom also attend events), mostly young phone users reached through friends. It is indicative and not representative.
 ---
 
 ### 13. Open Questions
 | ID    |                                                            Question    | Current Stance |
 |-------|------------------------------------------------------------------------|----------------|
 | OQ-01 | Should the platform process ticket payments directly, or just link out? | External link is the requirement. Direct payment is future/conditional. |
-| OQ-02 | Is a publishing fee per post a firm requirement? | Conditional. Needs a payment gateway if required. In the survey, cost and unclear results were the main worries, so posting stays free for the MVP. | 3 of 6 organisers said they would pay a small fee and 5 of 6 picked the under N$50 to 100 option
+| OQ-02 | Is a publishing fee per post a firm requirement? | Conditional. Needs a payment gateway if required. Cost and unclear results were the main worries in the survey, so posting stays free for the MVP. 3 of 6 organisers said they would pay a small fee, and 5 of 6 picked the under N$50 to 100 option. |
 | OQ-03 | Can a free SMS gateway be secured, or should notifications stay in-platform? Is web push worth researching? | In-platform only for now. In the survey, 9 of 23 attendees wanted a phone notification, 6 wanted SMS so web push and SMS are a priority to research. It needs HTTPS, so it depends on hosting. |
 | OQ-04 | Can email be sent reliably for password resets? | Conditional until confirmed. |
 | OQ-05 | What exactly does the acceptable content rule cover? | Lawful events only, admin decides edge cases. |
-| OQ-06 | Is the list of locked fields correct? | Locked: poster, title, category, description. Editable: date, time, venue. May change when development starts |
+| OQ-06 | Is the list of locked fields correct? | Locked: poster, title, category, description. Editable: date, time, venue, address, town, price and links. May change when development starts. |
 | OQ-07 | If trusted organisers are built, how many clean listings earn trust? | Not decided. Only if AR-09 is built. |
 | OQ-08 | Are 8 weeks of occurrences and 3-month prompts the right settings? | Starting values, can be changed. |
 | OQ-09 | What are the starting event categories? | Proposed from the survey: Music and Nightlife, Networking, Workshops and Learning, Markets and Food, Arts and Culture, Sports and Fitness, Community and Charity. To be confirmed in design. |
@@ -354,6 +353,7 @@ The external integrations are still being researched and will be completed in th
 | OQ-13 | Where will the live platform be hosted, and does the host support PHP, MySQL and scheduled tasks (cron)? | Not decided. The supervisor will be asked whether they can provide hosting. Development uses XAMPP locally, with the code kept in GitHub. |
 | OQ-14 | Can one administrator review listings within 24 hours? | Target for the MVP. Trusted organisers (AR-09) may help if it proves too much. |
 | OQ-15 | Should users who saved an event be notified if the price changes? | Price changes are logged. Notification not decided. |
+| OQ-16 | Can an organiser edit a listing that is still pending review? | Yes. Edits to a pending listing keep its place in the review queue. Decided during development. |
 
 ---
 
@@ -362,4 +362,3 @@ The external integrations are still being researched and will be completed in th
 
 **Approval:**
 Approval means the industry supervisor agrees that these requirements are a fair description of what will be built. It does not remove the need for WIL Coordinator approval.
-
