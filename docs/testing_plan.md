@@ -1,7 +1,7 @@
 # Test Plan and Results
 
 - **Project:** Event Discovery and Management Platform
-- **Requirements version tested against:** 0.3 
+- **Requirements version tested against:** 0.4
 - **Build tested:** v0.9 (core complete)
 - **Tester:** PJ-Amor Harakuta (224063596)
 - **Test period:** `____ to ____`
@@ -198,6 +198,7 @@ Priority: **M** = Must Have, **S** = Should Have, **C** = Could Have. Record **P
 | F3 | AR-07 | S | Forge the `user_id` of an admin in a suspend request | "That account cannot be changed here" | | |
 | F4 | AR-06 | S | Add, rename, hide, and show categories; duplicate name; hide the last visible one | Changes appear in browse, forms, and interests; duplicate and last-visible refused; existing events keep a hidden category | | |
 | F5 | AR-08 | S | Open Activity; use each chip | Submissions, grouped edits, removals, and new accounts shown newest first; cards open the event or account | | |
+| F6 | AR-07 | S | Suspend an organiser who has published and cancelled events; check the feed; reactivate | Their published and cancelled events are archived and leave the feed, with rows in `moderation_actions`; reactivating restores only those events | | |
 
 ### G. Security
 
