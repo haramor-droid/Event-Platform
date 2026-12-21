@@ -4,13 +4,13 @@
 - Document: Test Plan and Results
 - Student: PJ-Amor Harakuta (224063596)
 - Programme: BSc Computer Science (Software Engineering)
-- Module: ____________________
+- Module: WIL
 - Placement: Work-integrated learning at Teco IT Solutions
-- Industry supervisor: ____________________
-- Academic supervisor: ____________________
+- Industry supervisor: Mr Teo
+- Academic supervisor: Dr. Kapuire
 - Requirements version: 0.4 (draft, waiting for supervisor approval)
 - Build tested: Git commit ____________ dated ____________
-- Test period: ____________ to ____________
+- Test period: 21/12/26 to 25/12/26
 - Document date: 21 December 2026
 
 
