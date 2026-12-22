@@ -355,7 +355,9 @@ INSERT INTO categories(name) VALUES
 ('Markets and Food'),
 ('Arts and Culture'),
 ('Sports and Fitness'),
-('Community and Charity');
+('Community and Charity'),
+('Family and Kids')
+;
 
 -- Starting settings (CAN BE CHANGED) 
 INSERT INTO app_settings(setting_key,setting_value) VALUES
