@@ -328,22 +328,22 @@ M means Must Have, S means Should Have and C means Could Have. This section give
 
 ### 5.10 J. Compatibility and Performance
 
-| ID | Req | Pri | Steps | Expected result |
-|---|---|---|---|---|
-| J1 | NFR-10 | M | Register, log in, create an event, browse with filters, save, and log out in Chrome, Firefox, and Edge | Same result in all three |
-| J2 | NFR-10 | M | Browse and open an event on a phone browser | Works |
+| ID | Req    | Pri |                                               Steps                                                                      |     Expected result    |
+|----|--------|-----|--------------------------------------------------------------------------------------------------------------------------|------------------------|
+| J1 | NFR-10 | M | Register, log in, create an event, browse with filters, save, and log out in Chrome, Firefox, and Edge                    |Same result in all three |
+| J2 | NFR-10 | M | Browse and open an event on a phone browser                                                                                | Works |
 | J3 | NFR-02 | S | First create at least 30 events (copy rows with SQL). Throttle to Slow 4G. Load browse and an event page with at least 30 events | Loads in about 3 seconds. List pages use thumbnails |
 
 
 ### 5.11 K. Installation and Maintenance
 
-| ID | Req | Pri | Steps | Expected result |
-|---|---|---|---|---|
+| ID |        Req     | Pri | Steps | Expected result |
+|----|----------------|-----|-------|-----------------|
 | K1 | NFR-11, NFR-12 | M | On an empty database, follow the README from step 1. Create an admin with the script | The system runs and the main flows pass |
-| K2 | NFR-11 | M | Compare `schema.sql` with the live database structure | They match |
-| K3 | SYS-08 | S | Run `bin/run_tasks.php` by hand and from Task Scheduler | Prints a result. Archives ended events and sends due reminders |
-| K4 | NFR-08 | S | Back up the database with mysqldump, restore it into an empty database, point the app at it and log in | Users, events, categories and notifications are intact and posters still display |
-| K5 | NFR-11 | M | Run `bin/create_admin.php` with a short password, mismatched passwords, a bad email, an existing email, then valid details | The first four are refused with a message. The last creates an admin who can log in |
+| K2 |     NFR-11     | M | Compare `schema.sql` with the live database structure | They match |
+| K3 |   SYS-08       | S | Run `bin/run_tasks.php` by hand and from Task Scheduler | Prints a result. Archives ended events and sends due reminders |
+| K4 |       NFR-08   | S | Back up the database with mysqldump, restore it into an empty database, point the app at it and log in | Users, events, categories and notifications are intact and posters still display |
+| K5 |      NFR-11    | M | Run `bin/create_admin.php` with a short password, mismatched passwords, a bad email, an existing email, then valid details | The first four are refused with a message. The last creates an admin who can log in |
 
 
 ## 6. Actual Test Results and Evidence
@@ -532,13 +532,13 @@ I fill in this section as I test. Status is Not run, Pass, Fail, Blocked or Not 
 
 ### 6.11 K. Installation and Maintenance
 
-| ID | Status | Actual result and notes | Evidence | Date |
-|---|---|---|---|---|
-| K1 | Not run | | | |
-| K2 | Not run | | | |
-| K3 | Not run | | | |
-| K4 | Not run | | | |
-| K5 | Not run | | | |
+| ID | Status |                                     Actual result and notes                     |             Evidence       |        Date       |
+|----|--------|---------------------------------------------------------------------------------|----------------------------|--------------------|
+| K1 | Pass |Dropped and recreated the empty database, imported scheme.sql with no errors, created an admin.| Screenshot evidence| 21/12/2026
+| K2 | Pass |Tables and columns in phpAmdin match schemea.sql |Screen shot evidence |21/12/2026 | 
+| K3 | Pass |Ran it by hand and it printed a result with no errors. Ran it from Task Scheduler and it completed| | |
+| K4 | Pass | Backed up and restored, Users, events, categories and notifications were intact and posters displayed | | |
+| K5 | Pass |password created,mismatched passwords, bad email and existing email were each refused with a message | | |
 
 
 ## 7. Defect Log
