@@ -547,7 +547,7 @@ Every Fail gets a line here. Status is open, fixed, retested or known issue.
 
 | ID | Test | Severity | What happened | Status | Date found | Date fixed |
 |---|---|---|---|---|---|---|
-| DEF-001 |  |  |  |  |  |  |
+| DEF-001 | C1, C2 | High | Opening a pending event in admin review gave a fatal error, "Call to undefined function price_label()" at admin_review.php line 47. The page stopped before the Approve and Reject buttons, so the admin could not approve or reject any listing. Cause: admin_review.php did not include src/Helpers/events.php. | fixed | 22/12/2026 | 22/12/2026 |
 | DEF-002 |  |  |  |  |  |  |
 | DEF-003 |  |  |  |  |  |  |
 | DEF-004 |  |  |  |  |  |  |
