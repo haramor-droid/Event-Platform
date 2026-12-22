@@ -2,6 +2,8 @@
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../src/Helpers/auth.php';
 require_once __DIR__ . '/../src/Helpers/format.php';
+
+require_once __DIR__ . '/../src/Helpers/events.php';
 require_once __DIR__ . '/../src/Models/Moderation.php';
 
 $user    = require_role($pdo, 'admin');
