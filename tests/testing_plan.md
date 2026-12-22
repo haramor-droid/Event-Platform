@@ -355,12 +355,16 @@ I fill in this section as I test. Status is Not run, Pass, Fail, Blocked or Not 
 
 | ID | Status | Actual result and notes | Evidence | Date |
 |---|---|---|---|---|
-| A1 | Not run | | | |
-| A2 | Not run | | | |
-| A3 | Not run | | | |
-| A4 | Not run | | | |
-| A5 | Not run | | | |
-| A6 | Not run | | | |
+### 6.1 A. Accounts and Profiles (A1 to A6)
+
+| ID | Status | Actual result and notes | Evidence | Date |
+|---|---|---|---|---|
+| A1 | Pass | Registered a new attendee with two interests. Redirected to login with the "Registered" message. | | 22/12/2026 |
+| A2 | Pass | Organiser registration with no organisation name was refused with a message. No rows created. | | 22/12/2026 |
+| A3 | Pass | Organiser registered with an organisation name. Account and organisation profile created. | | 22/12/2026 |
+| A4 | Pass | Registering with an email that already exists was refused as already registered. | | 22/12/2026 |
+| A5 | Not run | Retest needed. The 7-character password and the mismatched confirmation were each refused. A 73-character password was accepted in the first attempt. Cause to check: the password field has maxlength="72", and `novalidate` does not remove it, so the browser cut the text to 72 characters before it was sent. Repeat with the maxlength attribute removed in the browser tools. | | 22/12/2026 |
+| A6 | Not run | Not yet tested. | | |
 | A7 | Not run | | | |
 | A8 | Not run | | | |
 | A9 | Not run | | | |
