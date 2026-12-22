@@ -407,8 +407,8 @@ I fill in this section as I test. Status is Not run, Pass, Fail, Blocked or Not 
 
 | ID | Status | Actual result and notes | Evidence | Date |
 |---|---|---|---|---|
-| C1 | Not run | | | |
-| C2 | Not run | | | |
+| C1 | Pass | Admin review queue lists the pending events. First run failed with DEF-001. After the fix, the event detail opens with the price and the Approve and Reject buttons. | C1-1.png | 22/12/2026 |
+| C2 | Pass | Approved a pending event. Status became Published and it appears in browse. | | 22/12/2026 |
 | C3 | Not run | | | |
 | C4 | Not run | | | |
 | C5 | Not run | | | |
