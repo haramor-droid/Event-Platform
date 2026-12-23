@@ -364,19 +364,19 @@ I fill in this section as I test. Status is Not run, Pass, Fail, Blocked or Not 
 | A3 | Pass | Organiser registered with an organisation name. Account and organisation profile created. | | 22/12/2026 |
 | A4 | Pass | Registering with an email that already exists was refused as already registered. | | 22/12/2026 |
 | A5 | Not run | Retest needed. The 7-character password and the mismatched confirmation were each refused. A 73-character password was accepted in the first attempt. Cause to check: the password field has maxlength="72", and `novalidate` does not remove it, so the browser cut the text to 72 characters before it was sent. Repeat with the maxlength attribute removed in the browser tools. | | 22/12/2026 |
-| A6 | Not run | Not yet tested. | | |
-| A7 | Not run | | | |
-| A8 | Not run | | | |
-| A9 | Not run | | | |
-| A10 | Not run | | | |
-| A11 | Not run | | | |
-| A12 | Not run | | | |
-| A13 | Not run | | | |
-| A14 | Not run | | | |
-| A15 | Not run | | | |
-| A16 | Not run | | | |
-| A17 | Not run | | | |
-| A18 | Not run | | | |
+| A6 | Not run | Not run due to Wi-Fi difficulties. | — | — |
+| A7 | Pass | Logged in as attendee, organiser and admin; each landed on its own home page (browse, My events, admin Events). | A7.png | 23/12/2026 |
+| A8 | Pass | Wrong password and unknown email both returned the same message: "Invalid email or password." | A8-1.png, A8-2.png | 22/12/2026 |
+| A9 | Pass | Suspended account (`attB@nust.na`) blocked at login: "This account is not available." | A9.png | 22/12/2026 |
+| A10 | Pass | Logged out from menu; browser Back did not expose sensitive/private data; opening `logout.php` directly in the address bar did nothing. | A10.png | 23/12/2026 |
+| A11 | Pass | Suspending a logged-in account caused the user to be logged out on the next request and unable to log back in. | A11.png | 23/12/2026 |
+| A12 | Pass | Profile name/email update saved and menu name updated. Using another user's email (`attA@test.na`) refused: "That email is already registered." | A12.png | 23/12/2026 |
+| A13 | Pass | Wrong current password refused ("Your current password is not correct."); correct change succeeded ("Password changed.") and new password logged in. | A13-1.png, A13-2.png | 23/12/2026 |
+| A14 | Pass | Ticking and unticking interests saved correctly; `user_interests` matched the selected ticks. | A14.png | 23/12/2026 |
+| A15 | Pass | Organisation profile saved all fields; blank optional fields stored as NULL; invalid phone/email refused. | A15.png | 23/12/2026 |
+| A16 | Pass | Added and removed social links ("Link removed."); link without a valid URL refused ("Please enter a URL."). | A16.png | 23/12/2026 |
+| A17 | Pass | Registered `att@x.na`, then tried `ATT@X.NA`; refused as already registered (case-insensitive check). | A17.png | 22/12/2026 |
+| A18 | Not run | Not run due to Wi-Fi difficulties. | — | — |
 
 
 ### 6.2 B. Organiser: Creating and Managing Events
