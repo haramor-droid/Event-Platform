@@ -383,28 +383,29 @@ I fill in this section as I test. Status is Not run, Pass, Fail, Blocked or Not 
 
 | ID | Status | Actual result and notes | Evidence | Date |
 |---|---|---|---|---|
-| B1 | Not run | | | |
-| B2 | Not run | | | |
-| B3 | Not run | | | |
-| B4 | Not run | | | |
-| B5 | Not run | | | |
-| B6 | Not run | | | |
-| B7 | Not run | | | |
-| B8 | Not run | | | |
-| B9 | Not run | | | |
-| B10 | Not run | | | |
-| B11 | Not run | | | |
-| B12 | Not run | | | |
-| B13 | Not run | | | |
-| B14 | Not run | | | |
-| B15 | Not run | | | |
-| B16 | Not run | | | |
-| B17 | Not run | | | |
-| B18 | Not run | | | |
-| B19 | Not run | | | |
-| B20 | Not run | | | |
-| B21 | Not run | | | |
-| B22 | Not run | | | |
+| B1 | Pass | Event created with no poster and saved as a draft. | B1 - B2.png | 23/12/2026 |
+| B2 | Pass | Submitting without a poster was refused with a message asking for a poster. | B1 - B2.png | 23/12/2026 |
+| B3 | Not run | Needs a real 3MB phone photo. Not yet tested. | | |
+| B4 | Pass | Each required field was left empty one at a time and each gave a clear message. No screenshot per field. | | 23/12/2026 |
+| B5 | Pass | A start date in the past and an end before the start were both refused. | B5.png, B5-2.png, B5 - 2.png | 23/12/2026 |
+| B6 | Pass | Free, Amount and Range were stored correctly. Amount 0, a reversed range and text were refused. | B6.png, B6-2.png | 23/12/2026 |
+| B7 | Pass | A ticket link and a video link without https were refused. Observation: the user is not clearly told what is wrong or that the link must start with https://. See DEF-003. | | 23/12/2026 |
+| B8 | Pass | My events rows and counts match the database. The status chips filter correctly. | B8.png | 23/12/2026 |
+| B9 | Not run | Needs a forged request. Not yet tested. | | |
+| B10 | Pass | A draft was edited, saved, then submitted and became pending. | | 23/12/2026 |
+| B11 | Pass | A pending event was edited and saved. Its submitted_at did not change. | | 23/12/2026 |
+| B12 | Pass | Venue and price of a published event changed. It stayed published and went live at once. event_change_log has a row per changed field. | | 23/12/2026 |
+| B13 | Pass | With attB having saved the event, a start time change created a "changed" notification and a price-only change created none. | | 23/12/2026 |
+| B14 | Pass | Editing a published event's description made it pending and hid it from public pages. Observation: there should be a warning before the change is saved in case the message above the form is missed. See DEF-004. | | 23/12/2026 |
+| B15 | Pass | The description was changed and changed back exactly. The event stayed published. | | 23/12/2026 |
+| B16 | Pass | The admin's reason showed for a rejected and a removed event. Resubmitting made them pending. | B16.png, B16-2.png | 23/12/2026 |
+| B17 | Pass | Cancelling a published event set it to cancelled and savers got a cancelled notification. | B17.png | 23/12/2026 |
+| B18 | Pass | Undoing the cancellation published the event again and savers got "back on". It was refused for an ended event. | | 23/12/2026 |
+| B19 | Not run | Needs orgB and forged requests. Not yet tested. | | |
+| B20 | Pass | Changing only the poster, only the title and only the category each sent the event to pending and hid it from public pages. | | 23/12/2026 |
+| B21 | Pass | Three current events from one organiser all showed in browse at the same time. | B21.png | 23/12/2026 |
+| B22 | Pass | Pressing Submit created one event. Refreshing after the redirect created nothing and a double-click created no duplicate. | | 23/12/2026 |
+ 
 
 
 ### 6.3 C. Administrator: Review and Moderation
