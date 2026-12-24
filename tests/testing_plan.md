@@ -6,10 +6,10 @@
 - Programme: BSc Computer Science (Software Engineering)
 - Module: WIL
 - Placement: Work-integrated learning at Teco IT Solutions
-- Industry supervisor: Mr Teo
+- Industry supervisor: Mr Samuel Moyo
 - Academic supervisor: Dr. Kapuire
 - Requirements version: 0.4 (draft, waiting for supervisor approval)
-- Build tested: Git commit ____________ dated ____________
+- Build tested: Git commit XXXXXXX dated DD/MM/2026
 - Test period: 21/12/26 to 25/12/26
 - Document date: 21 December 2026
 
@@ -61,7 +61,7 @@ Environment: Windows with XAMPP. This gives me Apache, MySQL and PHP 8.x. I use 
 
 I use phpMyAdmin to check the database. I use Chrome developer tools and Lighthouse for layout, accessibility and speed.
 
-Validation cases: the browser stops wrong input before it reaches the server. It does this with required, minlength, maxlength, the date minimum and the email and url types. For the server checks (A5, A15, B4, B5, B6 and B7), I add novalidate to the form tag in the browser tools. Then I submit the form.
+Validation cases: the browser stops wrong input before it reaches the server. It does this with required, minlength, maxlength, the date minimum and the email and url types. For the server checks (A5, A15, B4, B5, B6 and B7), I add novalidate to the form tag in the browser tools and also delete any maxlength attribute on the field being tested, because novalidate does not remove maxlength. Then I submit the form
 
 I create these test accounts first. Each password has at least 8 characters.
 
@@ -355,28 +355,24 @@ I fill in this section as I test. Status is Not run, Pass, Fail, Blocked or Not 
 
 | ID | Status | Actual result and notes | Evidence | Date |
 |---|---|---|---|---|
-### 6.1 A. Accounts and Profiles (A1 to A6)
-
-| ID | Status | Actual result and notes | Evidence | Date |
-|---|---|---|---|---|
 | A1 | Pass | Registered a new attendee with two interests. Redirected to login with the "Registered" message. | | 22/12/2026 |
 | A2 | Pass | Organiser registration with no organisation name was refused with a message. No rows created. | | 22/12/2026 |
-| A3 | Pass | Organiser registered with an organisation name. Account and organisation profile created. | | 22/12/2026 |
-| A4 | Pass | Registering with an email that already exists was refused as already registered. | | 22/12/2026 |
-| A5 | Not run | Retest needed. The 7-character password and the mismatched confirmation were each refused. A 73-character password was accepted in the first attempt. Cause to check: the password field has maxlength="72", and `novalidate` does not remove it, so the browser cut the text to 72 characters before it was sent. Repeat with the maxlength attribute removed in the browser tools. | | 22/12/2026 |
-| A6 | Not run | Not run due to Wi-Fi difficulties. | — | — |
-| A7 | Pass | Logged in as attendee, organiser and admin; each landed on its own home page (browse, My events, admin Events). | A7.png | 23/12/2026 |
+| A3 | Pass | Organiser registered with an organisation name. Account and organisation profile created. | A3.png | 22/12/2026 |
+| A4 | Pass | Registering with an email that already exists was refused as already registered. | A4.png | 22/12/2026 |
+| A5 | Fail | The 7-character password and the mismatched confirmation were each refused with their own message. The 73-character password was accepted: the field has maxlength="72", so the browser silently cut the text to 72 characters and no message about the limit was ever shown. See DEF-002. Retest after the fix. | A5.png | 23/12/2026 |
+| A6 | Not run | Not yet run. | | |
+| A7 | Pass | Logged in as attendee, organiser and admin; each landed on its own home page (browse, My events, admin Events). |  | 23/12/2026 |
 | A8 | Pass | Wrong password and unknown email both returned the same message: "Invalid email or password." | A8-1.png, A8-2.png | 22/12/2026 |
 | A9 | Pass | Suspended account (`attB@nust.na`) blocked at login: "This account is not available." | A9.png | 22/12/2026 |
 | A10 | Pass | Logged out from menu; browser Back did not expose sensitive/private data; opening `logout.php` directly in the address bar did nothing. | A10.png | 23/12/2026 |
-| A11 | Pass | Suspending a logged-in account caused the user to be logged out on the next request and unable to log back in. | A11.png | 23/12/2026 |
+| A11 | Pass | Suspending a logged-in account caused the user to be logged out on the next request and unable to log back in. | | 23/12/2026 |
 | A12 | Pass | Profile name/email update saved and menu name updated. Using another user's email (`attA@test.na`) refused: "That email is already registered." | A12.png | 23/12/2026 |
 | A13 | Pass | Wrong current password refused ("Your current password is not correct."); correct change succeeded ("Password changed.") and new password logged in. | A13-1.png, A13-2.png | 23/12/2026 |
-| A14 | Pass | Ticking and unticking interests saved correctly; `user_interests` matched the selected ticks. | A14.png | 23/12/2026 |
+| A14 | Pass | Ticking and unticking interests saved correctly; `user_interests` matched the selected ticks. |  | 23/12/2026 |
 | A15 | Pass | Organisation profile saved all fields; blank optional fields stored as NULL; invalid phone/email refused. | A15.png | 23/12/2026 |
 | A16 | Pass | Added and removed social links ("Link removed."); link without a valid URL refused ("Please enter a URL."). | A16.png | 23/12/2026 |
 | A17 | Pass | Registered `att@x.na`, then tried `ATT@X.NA`; refused as already registered (case-insensitive check). | A17.png | 22/12/2026 |
-| A18 | Not run | Not run due to Wi-Fi difficulties. | — | — |
+| A18 | Not run | Not yet run. | | |
 
 
 ### 6.2 B. Organiser: Creating and Managing Events
@@ -507,23 +503,22 @@ I fill in this section as I test. Status is Not run, Pass, Fail, Blocked or Not 
 
 | ID | Status | Actual result and notes | Evidence | Date |
 |---|---|---|---|---|
-| H1 | Not run | | | |
-| H2 | Not run | | | |
-| H3 | Not run | | | |
+| H1 | Not run | Deferred until the UI redesign. | | |
+| H2 | Not run | Deferred until the UI redesign. | | |
+| H3 | Not run | Deferred until the UI redesign. | | |
 | H4 | Not run | | | |
-
 
 ### 6.9 I. Accessibility
 
 | ID | Status | Actual result and notes | Evidence | Date |
 |---|---|---|---|---|
-| I1 | Not run | | | |
-| I2 | Not run | | | |
-| I3 | Not run | | | |
-| I4 | Not run | | | |
-| I5 | Not run | | | |
-| I6 | Not run | | | |
-| I7 | Not run | | | |
+| I1 | Not run | Deferred until the UI redesign. | | |
+| I2 | Not run | Deferred until the UI redesign. | | |
+| I3 | Not run | Deferred until the UI redesign. | | |
+| I4 | Not run | Deferred until the UI redesign. | | |
+| I5 | Not run | Deferred until the UI redesign. | | |
+| I6 | Not run | Deferred until the UI redesign. | | |
+| I7 | Not run | Deferred until the UI redesign. | | |
 
 
 ### 6.10 J. Compatibility and Performance
@@ -531,19 +526,19 @@ I fill in this section as I test. Status is Not run, Pass, Fail, Blocked or Not 
 | ID | Status | Actual result and notes | Evidence | Date |
 |---|---|---|---|---|
 | J1 | Not run | | | |
-| J2 | Not run | | | |
-| J3 | Not run | | | |
+| J2 | Not run | Deferred until the UI redesign. | | |
+| J3 | Not run | Deferred until the UI redesign. | | |
 
 
 ### 6.11 K. Installation and Maintenance
 
-| ID | Status |                                     Actual result and notes                     |             Evidence       |        Date       |
-|----|--------|---------------------------------------------------------------------------------|----------------------------|--------------------|
-| K1 | Pass |Dropped and recreated the empty database, imported scheme.sql with no errors, created an admin.| Screenshot evidence| 21/12/2026
-| K2 | Pass |Tables and columns in phpAmdin match schemea.sql |Screen shot evidence |21/12/2026 | 
-| K3 | Pass |Ran it by hand and it printed a result with no errors. Ran it from Task Scheduler and it completed| | |
-| K4 | Pass | Backed up and restored, Users, events, categories and notifications were intact and posters displayed | | |
-| K5 | Pass |password created,mismatched passwords, bad email and existing email were each refused with a message | | |
+| ID | Status | Actual result and notes | Evidence | Date |
+|---|---|---|---|---|
+| K1 | Pass | Dropped and recreated the empty database, imported schema.sql with no errors, created an admin. | | 21/12/2026 |
+| K2 | Pass | Tables and columns in phpMyAdmin match schema.sql. | | 21/12/2026 |
+| K3 | Pass | Ran bin/run_tasks.php by hand and it printed a result with no errors. Backdated an event and it was archived. Ran it from Task Scheduler and it completed. | | 22/12/2026 |
+| K4 | Pass | Backed up and restored. Users, events, categories and notifications were intact and posters displayed. | | 22/12/2026 |
+| K5 | Pass | A short password, mismatched passwords, a bad email and an existing email were each refused with a message. | | 21/12/2026 |
 
 
 ## 7. Defect Log
@@ -553,9 +548,8 @@ Every Fail gets a line here. Status is open, fixed, retested or known issue.
 | ID | Test | Severity | What happened | Status | Date found | Date fixed |
 |---|---|---|---|---|---|---|
 | DEF-001 | C1, C2 | High | Opening a pending event in admin review gave a fatal error, "Call to undefined function price_label()" at admin_review.php line 47. The page stopped before the Approve and Reject buttons, so the admin could not approve or reject any listing. Cause: admin_review.php did not include src/Helpers/events.php. | fixed | 22/12/2026 | 22/12/2026 |
-| DEF-002 |  |  |  |  |  |  |
-| DEF-003 |  |  |  |  |  |  |
-| DEF-004 |  |  |  |  |  |  |
+| DEF-002 | A5 | Low | Typing or pasting more than 72 characters into a password field silently cuts the text at 72, with no warning. The message about the 72-character limit is never shown to the user. Planned fix: remove maxlength="72" from the new-password fields so the server message appears. | open | 23/12/2026 | |
+| DEF-003 | B7 | Low | When a ticket or video link has no https, the form refuses it but does not tell the user clearly what to fix. Planned fix: add a hint under both link fields, "Must start with https://", and show errors next to the field. | open || DEF-004 | B14 | Low | Editing the title, category, description or poster of a published event hides it until it is approved, but the only warning is the notice above the form, which is easy to miss. Planned fix: ask for confirmation before saving such a change. | open | 23/12/2026 | |
 | DEF-005 |  |  |  |  |  |  |
 | DEF-006 |  |  |  |  |  |  |
 
