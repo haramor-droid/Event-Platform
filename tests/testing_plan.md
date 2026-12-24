@@ -408,10 +408,10 @@ I fill in this section as I test. Status is Not run, Pass, Fail, Blocked or Not 
 
 | ID | Status | Actual result and notes | Evidence | Date |
 |---|---|---|---|---|
-| C1 | Pass | Admin review queue lists the pending events. First run failed with DEF-001. After the fix, the event detail opens with the price and the Approve and Reject buttons. | C1-1.png | 22/12/2026 |
-| C2 | Pass | Approved a pending event. Status became Published and it appears in browse. | | 22/12/2026 |
-| C3 | Not run | | | |
-| C4 | Not run | | | |
+| C1 | Pass | Admin Events page listed the pending events oldest first with waiting times. Chip counts matched the database. While opening a pending event for review, the page crashed the first time with DEF-001 (screenshot C1-1.png). After the fix, it opened normally. | C1.png, C1-1.png | 24/12/2026 |
+| C2 | Pass | Approved a pending event. Status became Published. A row was added to event_approved_versions and to moderation_actions. The organiser sees it as Published. | C2.png | 24/12/2026 |
+| C3 | Pass | Rejecting with no reason was refused. Rejecting with a reason set the event to rejected, and the organiser sees the reason. | C3-1.png, C3-2.png | 24/12/2026 |
+| C4 | Pass | After changing a published event's poster and description, the admin saw the tags on the card and the "Changed since approved" panel with before and after. Approving updated the approved version and deleted the replaced poster file. | C4-1.png, C4-2.png | 24/12/2026 |
 | C5 | Not run | | | |
 | C6 | Not run | | | |
 | C7 | Not run | | | |
