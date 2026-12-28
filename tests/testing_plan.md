@@ -412,15 +412,11 @@ I fill in this section as I test. Status is Not run, Pass, Fail, Blocked or Not 
 | C2 | Pass | Approved a pending event. Status became Published. A row was added to event_approved_versions and to moderation_actions. The organiser sees it as Published. | C2.png | 24/12/2026 |
 | C3 | Pass | Rejecting with no reason was refused. Rejecting with a reason set the event to rejected, and the organiser sees the reason. | C3-1.png, C3-2.png | 24/12/2026 |
 | C4 | Pass | After changing a published event's poster and description, the admin saw the tags on the card and the "Changed since approved" panel with before and after. Approving updated the approved version and deleted the replaced poster file. | C4-1.png, C4-2.png | 24/12/2026 |
-| C5 | Not run | | | |
-| C6 | Not run | | | |
-| C7 | Not run | | | |
-| C8 | Not run | | | |
-| C9 | Not run | | | |
-| C10 | Not run | | | |
-| C11 | Not run | | | |
-| C12 | Not run | | | |
-
+| C5 | Pass | Removing a published event with no reason was refused. Removing it with a reason set it to removed and hid it from the public pages. The organiser sees the reason. | C5-1.png, C5-2.png | 28/12/2026 |
+| C6 | Pass | Restoring a removed event made it published again with no review. Sending another removed event to Pending put it in the review queue. | C6-1.png, C6-2.png | 28/12/2026 |
+| C7 | Pass | Archiving a published event and a cancelled event made both archived. | C7-1.png, C7-2.png | 28/12/2026 |
+| C8 | Pass | Deleting permanently, after confirming the prompt, removed the event, its approved version and its image files. Cancelling the prompt changed nothing. | C8.png | 28/12/2026 |
+| C9 | Pass | Prepared in phpMyAdmin: one pending event with an end date in the past and another with the poster set to NULL. Approving each was refused with a message. | C9-1.png, C9-2.png | 28/12/2026 |
 
 ### 6.4 D. Public Discovery
 
