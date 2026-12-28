@@ -360,7 +360,7 @@ I fill in this section as I test. Status is Not run, Pass, Fail, Blocked or Not 
 | A3 | Pass | Organiser registered with an organisation name. Account and organisation profile created. | A3.png | 22/12/2026 |
 | A4 | Pass | Registering with an email that already exists was refused as already registered. | A4.png | 22/12/2026 |
 | A5 | Fail | The 7-character password and the mismatched confirmation were each refused with their own message. The 73-character password was accepted: the field has maxlength="72", so the browser silently cut the text to 72 characters and no message about the limit was ever shown. See DEF-002. Retest after the fix. | A5.png | 23/12/2026 |
-| A6 | Not run | Not yet run. | | |
+| A6 | Pass | Posted account_type=admin by replacing the Role dropdown in the browser tools. The form refused it ("Please choose a role.") and no admin account was created. | A6.png | 28/12/2026 |
 | A7 | Pass | Logged in as attendee, organiser and admin; each landed on its own home page (browse, My events, admin Events). |  | 23/12/2026 |
 | A8 | Pass | Wrong password and unknown email both returned the same message: "Invalid email or password." | A8-1.png, A8-2.png | 22/12/2026 |
 | A9 | Pass | Suspended account (`attB@nust.na`) blocked at login: "This account is not available." | A9.png | 22/12/2026 |
@@ -372,7 +372,7 @@ I fill in this section as I test. Status is Not run, Pass, Fail, Blocked or Not 
 | A15 | Pass | Organisation profile saved all fields; blank optional fields stored as NULL; invalid phone/email refused. | A15.png | 23/12/2026 |
 | A16 | Pass | Added and removed social links ("Link removed."); link without a valid URL refused ("Please enter a URL."). | A16.png | 23/12/2026 |
 | A17 | Pass | Registered `att@x.na`, then tried `ATT@X.NA`; refused as already registered (case-insensitive check). | A17.png | 22/12/2026 |
-| A18 | Not run | Not yet run. | | |
+| A18 | Pass | Added an Instagram link on the organisation profile. As a guest, the link showed on the organiser's published event page and opened in a new tab. | A18.png | 28/12/2026 |
 
 
 ### 6.2 B. Organiser: Creating and Managing Events
@@ -381,13 +381,13 @@ I fill in this section as I test. Status is Not run, Pass, Fail, Blocked or Not 
 |---|---|---|---|---|
 | B1 | Pass | Event created with no poster and saved as a draft. | B1 - B2.png | 23/12/2026 |
 | B2 | Pass | Submitting without a poster was refused with a message asking for a poster. | B1 - B2.png | 23/12/2026 |
-| B3 | Not run | Needs a real 3MB phone photo. Not yet tested. | | |
+| B3 | Pass | Submitted an event with a phone photo of about 3MB. Status became pending and submitted_at was set. uploads/ has a much smaller file and a t_ thumbnail, and the poster is the right way up. | B3-1.png, B3-2.png, B3-3.png | 28/12/2026 |
 | B4 | Pass | Each required field was left empty one at a time and each gave a clear message. No screenshot per field. | | 23/12/2026 |
 | B5 | Pass | A start date in the past and an end before the start were both refused. | B5.png, B5-2.png, B5 - 2.png | 23/12/2026 |
 | B6 | Pass | Free, Amount and Range were stored correctly. Amount 0, a reversed range and text were refused. | B6.png, B6-2.png | 23/12/2026 |
 | B7 | Pass | A ticket link and a video link without https were refused. Observation: the user is not clearly told what is wrong or that the link must start with https://. See DEF-003. | | 23/12/2026 |
 | B8 | Pass | My events rows and counts match the database. The status chips filter correctly. | B8.png | 23/12/2026 |
-| B9 | Not run | Needs a forged request. Not yet tested. | | |
+| B9 | Pass | Deleting a draft removed the row and its poster files. A forged delete of a pending event and a forged delete of another organiser's draft were both refused, and both rows still exist. | B9.png | 28/12/2026 |
 | B10 | Pass | A draft was edited, saved, then submitted and became pending. | | 23/12/2026 |
 | B11 | Pass | A pending event was edited and saved. Its submitted_at did not change. | | 23/12/2026 |
 | B12 | Pass | Venue and price of a published event changed. It stayed published and went live at once. event_change_log has a row per changed field. | | 23/12/2026 |
@@ -397,7 +397,7 @@ I fill in this section as I test. Status is Not run, Pass, Fail, Blocked or Not 
 | B16 | Pass | The admin's reason showed for a rejected and a removed event. Resubmitting made them pending. | B16.png, B16-2.png | 23/12/2026 |
 | B17 | Pass | Cancelling a published event set it to cancelled and savers got a cancelled notification. | B17.png | 23/12/2026 |
 | B18 | Pass | Undoing the cancellation published the event again and savers got "back on". It was refused for an ended event. | | 23/12/2026 |
-| B19 | Not run | Needs orgB and forged requests. Not yet tested. | | |
+| B19 | Pass | As orgB, edit_event.php for orgA's event gave "Event not found." A forged cancel and a forged delete of orgA's published event were both refused, and the event stayed published. | | 28/12/2026 |
 | B20 | Pass | Changing only the poster, only the title and only the category each sent the event to pending and hid it from public pages. | | 23/12/2026 |
 | B21 | Pass | Three current events from one organiser all showed in browse at the same time. | B21.png | 23/12/2026 |
 | B22 | Pass | Pressing Submit created one event. Refreshing after the redirect created nothing and a double-click created no duplicate. | | 23/12/2026 |
