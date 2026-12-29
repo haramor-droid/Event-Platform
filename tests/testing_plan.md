@@ -417,7 +417,8 @@ I fill in this section as I test. Status is Not run, Pass, Fail, Blocked or Not 
 | C7 | Pass | Archiving a published event and a cancelled event made both archived. | C7-1.png, C7-2.png | 28/12/2026 |
 | C8 | Pass | Deleting permanently, after confirming the prompt, removed the event, its approved version and its image files. Cancelling the prompt changed nothing. | C8.png | 28/12/2026 |
 | C9 | Pass | A pending event with an end date in the past was refused on approval (C9-1.png). A pending event with its poster set to NULL (by SQL) was also refused, and stayed pending (C9-3.png). | C9-1.png, C9-2.png, C9-3.png | 29/12/2026 |
-
+| C10 | Pass | Search by title and by organisation returned the correct events. A search with no match showed "No events match your search." | C10-1.png, C10-2.png, C10-3.png | 29/12/2026 |
+| C11 | Pass | As an attendee and as an organiser, every admin page returned "Access denied", and admin_action.php refused the request. No admin page loaded. | C11-1.png, C11-2.png | 29/12/2026 |
 ### 6.4 D. Public Discovery
 
 | ID | Status | Actual result and notes | Evidence | Date |
