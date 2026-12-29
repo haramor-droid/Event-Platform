@@ -416,7 +416,7 @@ I fill in this section as I test. Status is Not run, Pass, Fail, Blocked or Not 
 | C6 | Pass | Restoring a removed event made it published again with no review. Sending another removed event to Pending put it in the review queue. | C6-1.png, C6-2.png | 28/12/2026 |
 | C7 | Pass | Archiving a published event and a cancelled event made both archived. | C7-1.png, C7-2.png | 28/12/2026 |
 | C8 | Pass | Deleting permanently, after confirming the prompt, removed the event, its approved version and its image files. Cancelling the prompt changed nothing. | C8.png | 28/12/2026 |
-| C9 | Pass | Prepared in phpMyAdmin: one pending event with an end date in the past and another with the poster set to NULL. Approving each was refused with a message. | C9-1.png, C9-2.png | 28/12/2026 |
+| C9 | Pass | A pending event with an end date in the past was refused on approval (C9-1.png). A pending event with its poster set to NULL (by SQL) was also refused, and stayed pending (C9-3.png). | C9-1.png, C9-2.png, C9-3.png | 29/12/2026 |
 
 ### 6.4 D. Public Discovery
 
