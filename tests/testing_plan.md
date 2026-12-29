@@ -425,25 +425,25 @@ I fill in this section as I test. Status is Not run, Pass, Fail, Blocked or Not 
 
 | ID | Status | Actual result and notes | Evidence | Date |
 |---|---|---|---|---|
-| D1 | Not run | | | |
-| D2 | Not run | | | |
-| D3 | Not run | | | |
-| D4 | Not run | | | |
-| D5 | Not run | | | |
-| D6 | Not run | | | |
-| D7 | Not run | | | |
-| D8 | Not run | | | |
-| D9 | Not run | | | |
-| D10 | Not run | | | |
-| D11 | Not run | | | |
-| D12 | Not run | | | |
-| D13 | Not run | | | |
-| D14 | Not run | | | |
-| D15 | Not run | | | |
-| D16 | Not run | | | |
-| D17 | Not run | | | |
-| D18 | Not run | | | |
-| D19 | Not run | | | |
+| D1 | Pass | Browse as a guest listed only published, upcoming events, with no account needed. | D1.png | 29/12/2026 |
+| D2 | Not run | Not yet run. | | |
+| D3 | Pass | Each category chip returned the matching events. Tapping the active chip cleared the filter. | D3-1.png, D3-2.png | 29/12/2026 |
+| D4 | Pass | Filtering by each town returned only events in that town. | D4.png | 29/12/2026 |
+| D5 | Pass | The price bands Free, up to N$100, N$100 to N$300 and over N$300 returned the right events. The price filter was then changed to a typed minimum and maximum, so this case must be rewritten and run again. | D5-1.png, D5-2.png | 29/12/2026 |
+| D6 | Fail | Today, This weekend and This week returned the right events. Picking a date failed: after typing the first digit of the year the page reloaded, so a full year could not be entered. See DEF-005. Retest after the fix. | D6-1.png, D6-2.png, D6-3.png | 29/12/2026 |
+| D7 | Pass | Search by title, venue and organisation returned the correct events. Searching for 100% and _ did not match everything. | D7-1.png, D7-2.png, D7-3.png | 29/12/2026 |
+| D8 | Pass | Combined filters returned the correct events. A combination with no results showed the empty state with a working Clear filters button. | D8.png | 29/12/2026 |
+| D9 | Pass | The event page showed the poster, title, category, description, date, time, venue, address, price and organiser. | D9.png | 29/12/2026 |
+| D10 | Not run | Needs an internet connection for Google Maps and WhatsApp. To be run later. | | |
+| D11 | Not run | Not yet run. | | |
+| D12 | Not run | Not yet run. | | |
+| D13 | Pass | Opening an event three times as a guest counted one view. Opening it as its owner counted none. | D13.png (add a screenshot of My events showing the view count) | 29/12/2026 |
+| D14 | Pass | Logged in as attA, events in attA's interests carried "Matches your interests". | D14.png | 29/12/2026 |
+| D15 | Not run | Not yet run. | | |
+| D16 | Not run | Not yet run. | | |
+| D17 | Not run | Not yet run. | | |
+| D18 | Not run | Not yet run. | | |
+| D19 | Not run | Not yet run. | | |
 
 
 ### 6.5 E. Attendee Features
