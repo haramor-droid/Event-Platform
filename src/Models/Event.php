@@ -1,10 +1,29 @@
 <?php
+/**
+ * Event model.
+ *
+ * Core database operations for events:
+ * - creating drafts and submitting for approval
+ * - deleting drafts safely
+ * - cancelling and undoing cancellation (with notifications)
+ * - listing events with stats and moderation reasons
+ * - weekly organiser statistics
+ * - reusing an archived event as a new draft
+ */
 require_once __DIR__ . '/../Helpers/uploads.php';
-// take a look
+
+/**
+ * Current date/time in Africa/Windhoek (CAT, UTC+2) formatted for MySQL DATETIME.
+ */
 function event_now(): string {
   return (new DateTimeImmutable('now', new DateTimeZone('Africa/Windhoek')))->format('Y-m-d H:i:s');
 }
 
+/**
+ * Low-level insert for a new event row.
+ * Converts empty optional strings to NULL so DB nullable columns stay clean.
+ * Returns the new event_id.
+ */
 function event_insert(PDO $pdo, int $organiserId, array $f, ?string $poster,
                       string $status, ?string $submittedAt): int {
   $stmt = $pdo->prepare(
@@ -27,17 +46,28 @@ function event_insert(PDO $pdo, int $organiserId, array $f, ?string $poster,
   return (int) $pdo->lastInsertId();
 }
 
-// Draft: the poster is optional. Returns the new event_id.
+/**
+ * Save a new event as a draft.
+ * Poster is optional and submitted_at stays NULL until submitted.
+ */
 function event_save_draft(PDO $pdo, int $organiserId, array $f, ?string $poster): int {
   return event_insert($pdo, $organiserId, $f, $poster, 'draft', null);
 }
 
-// Submit for approval: the poster is required. Returns the new event_id.
+/**
+ * Submit a new event for admin approval.
+ * Poster is required; submitted_at is recorded now for SLA/waiting time.
+ */
 function event_submit(PDO $pdo, int $organiserId, array $f, string $poster): int {
   return event_insert($pdo, $organiserId, $f, $poster, 'pending', event_now());
 }
 
-// Drafts only, and only the organiser's own. Returns false for any other case (BR-02).
+/**
+ * Delete an organiser's own DRAFT only (BR-02).
+ * Pending/published/etc. cannot be deleted here.
+ * Also removes the poster file from disk after the row is deleted.
+ * Returns false if the row was not found, not owned, or not a draft.
+ */
 function event_delete_draft(PDO $pdo, int $eventId, int $organiserId): bool {
   $stmt = $pdo->prepare(
     "SELECT poster_path FROM events WHERE event_id = ? AND organiser_id = ? AND status = 'draft'"
@@ -58,7 +88,11 @@ function event_delete_draft(PDO $pdo, int $eventId, int $organiserId): bool {
   return true;
 }
 
-// Notify everyone who saved the event or added it to their calendar (BR-08, BR-09, BR-14)
+/**
+ * Insert in-platform notifications for every user who saved or calendared this event.
+ * Uses UNION so a user who both saved and calendared gets only one notification row.
+ * Message is capped to 500 chars to match the notifications.message column.
+ */
 function event_notify_savers(PDO $pdo, int $eventId, string $type, string $message): void {
   $stmt = $pdo->prepare(
     'SELECT user_id FROM saved_events WHERE event_id = ?
@@ -75,7 +109,11 @@ function event_notify_savers(PDO $pdo, int $eventId, string $type, string $messa
   }
 }
 
-// Published and not yet over -> Cancelled (OR-09)
+/**
+ * Cancel a published event (OR-09, BR-09).
+ * Only allowed if the event belongs to this organiser and has not ended.
+ * Wrapped in a transaction so status update + saver notifications commit together.
+ */
 function event_cancel(PDO $pdo, int $eventId, int $organiserId, string $now): bool {
   $stmt = $pdo->prepare(
     "SELECT title FROM events
@@ -109,7 +147,11 @@ function event_cancel(PDO $pdo, int $eventId, int $organiserId, string $now): bo
   }
 }
 
-// Cancelled and not yet over -> Published again, with no new approval (BR-14, OR-20)
+/**
+ * Undo a cancellation (BR-14, OR-20).
+ * Returns the event to Published without needing fresh admin approval,
+ * because no locked field changed. Savers are notified that it is back on.
+ */
 function event_undo_cancel(PDO $pdo, int $eventId, int $organiserId, string $now): bool {
   $stmt = $pdo->prepare(
     "SELECT title FROM events
@@ -145,13 +187,27 @@ function event_undo_cancel(PDO $pdo, int $eventId, int $organiserId, string $now
 
 // ---- Reading for the My events page ----
 
+/**
+ * Count how many events the organiser has in each status.
+ * Returns an associative array: [status => count].
+ */
 function event_status_counts(PDO $pdo, int $organiserId): array {
   $stmt = $pdo->prepare('SELECT status, COUNT(*) FROM events WHERE organiser_id = ? GROUP BY status');
   $stmt->execute([$organiserId]);
   return $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
 }
 
-// $status = null for all. Includes lifetime stats and the latest reject/remove reason.
+/**
+ * List events for one organiser with lifetime engagement stats and latest moderation reason.
+ *
+ * $status:
+ *   - null      -> all statuses
+ *   - 'active'  -> everything except archived
+ *   - other     -> exact status match (draft, pending, published, etc.)
+ *
+ * The stats come from a LEFT JOIN on an aggregated event_stats_daily subquery.
+ * The latest reject/remove reason comes from a correlated subquery on moderation_actions.
+ */
 function events_for_organiser(PDO $pdo, int $organiserId, ?string $status, int $limit): array {
   $sql =
     "SELECT e.event_id, e.title, e.poster_path, e.town, e.status,
@@ -167,12 +223,12 @@ function events_for_organiser(PDO $pdo, int $organiserId, ?string $status, int $
                        SUM(calendar_adds) AS calendar_adds
                 FROM event_stats_daily GROUP BY event_id) st ON st.event_id = e.event_id
      WHERE e.organiser_id = ?"
-    . ($status !== null ? ' AND e.status = ?' : '')
+    . ($status === 'active' ? " AND e.status <> 'archived'" : ($status !== null ? ' AND e.status = ?' : ''))
     . ' ORDER BY e.start_datetime ' . ($status === 'archived' ? 'DESC' : 'ASC')
     . ', e.event_id ASC LIMIT ' . (int) $limit;
 
   $params = [$organiserId];
-  if ($status !== null) {
+  if ($status !== null && $status !== 'active') {
     $params[] = $status;
   }
   $stmt = $pdo->prepare($sql);
@@ -180,7 +236,10 @@ function events_for_organiser(PDO $pdo, int $organiserId, ?string $status, int $
   return $stmt->fetchAll();
 }
 
-// Totals for the last 7 days across all of the organiser's events (OR-16)
+/**
+ * Totals of views, saves and calendar adds over the last 7 days (including today)
+ * across all of this organiser's events (OR-16).
+ */
 function organiser_week_stats(PDO $pdo, int $organiserId): array {
   $since = (new DateTimeImmutable('-6 days', new DateTimeZone('Africa/Windhoek')))->format('Y-m-d');
   $stmt = $pdo->prepare(
@@ -195,6 +254,9 @@ function organiser_week_stats(PDO $pdo, int $organiserId): array {
   return $stmt->fetch();
 }
 
+/**
+ * Fetch the organiser's profile summary for the My Events header.
+ */
 function organiser_summary(PDO $pdo, int $organiserId): array {
   $stmt = $pdo->prepare(
     'SELECT org_name, description, contact_email, contact_phone
@@ -202,4 +264,41 @@ function organiser_summary(PDO $pdo, int $organiserId): array {
   );
   $stmt->execute([$organiserId]);
   return $stmt->fetch() ?: [];
+}
+
+/**
+ * Duplicate an ARCHIVED event into a new DRAFT (OR-18).
+ *
+ * Copies the event fields and creates its own copy of the poster file with a new random name
+ * so editing/deleting the new draft cannot affect the original archived record.
+ * Returns the new event_id, or null if the event was not found/owned/archived.
+ */
+function event_reuse_archived(PDO $pdo, int $eventId, int $organiserId): ?int {
+  $stmt = $pdo->prepare("SELECT * FROM events WHERE event_id = ? AND organiser_id = ? AND status = 'archived'");
+  $stmt->execute([$eventId, $organiserId]);
+  $old = $stmt->fetch();
+  if (!$old) { return null; }
+
+  // Copy the poster under a fresh random filename if the original file exists.
+  $poster = null;
+  if ($old['poster_path']) {
+    $src = poster_dir() . '/' . $old['poster_path'];
+    if (is_file($src)) {
+      $poster = bin2hex(random_bytes(16)) . '.' . pathinfo($src, PATHINFO_EXTENSION);
+      if (!copy($src, poster_dir() . '/' . $poster)) { $poster = null; }
+    }
+  }
+
+  // Insert a new draft row with the copied fields.
+  $ins = $pdo->prepare(
+    "INSERT INTO events (organiser_id, category_id, title, description, poster_path, video_url,
+       venue_name, address, town, price_type, price_min, price_max, ticket_url, ticket_note,
+       start_datetime, end_datetime, status)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?, 'draft')"
+  );
+  $ins->execute([$organiserId, $old['category_id'], $old['title'], $old['description'], $poster,
+    $old['video_url'], $old['venue_name'], $old['address'], $old['town'], $old['price_type'],
+    $old['price_min'], $old['price_max'], $old['ticket_url'], $old['ticket_note'],
+    $old['start_datetime'], $old['end_datetime']]);
+  return (int) $pdo->lastInsertId();
 }
