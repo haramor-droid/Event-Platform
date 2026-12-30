@@ -424,9 +424,9 @@ I fill in this section as I test. Status is Not run, Pass, Fail, Blocked or Not 
 ### 6.4 D. Public Discovery
 
 | ID | Status | Actual result and notes | Evidence | Date |
-|---|---|---|---|---|
+|---|---|---|---|---| 
 | D1 | Pass | Browse as a guest listed only published, upcoming events, with no account needed. | D1.png | 29/12/2026 |
-| D2 | Not run | Not yet run. | | |
+| D2 | Pass | As a guest, the draft, pending, rejected and removed events were not listed and their direct links showed "Event not found." The owner and admin saw the "Preview only" banner. | D2-1.png, D2-2.png, D2-3.png | 30/12/2026 |
 | D3 | Pass | Each category chip returned the matching events. Tapping the active chip cleared the filter. | D3-1.png, D3-2.png | 29/12/2026 |
 | D4 | Pass | Filtering by each town returned only events in that town. | D4.png | 29/12/2026 |
 | D5 | Pass | The price bands Free, up to N$100, N$100 to N$300 and over N$300 returned the right events. The price filter was then changed to a typed minimum and maximum, so this case must be rewritten and run again. | D5-1.png, D5-2.png | 29/12/2026 |
@@ -434,16 +434,16 @@ I fill in this section as I test. Status is Not run, Pass, Fail, Blocked or Not 
 | D7 | Pass | Search by title, venue and organisation returned the correct events. Searching for 100% and _ did not match everything. | D7-1.png, D7-2.png, D7-3.png | 29/12/2026 |
 | D8 | Pass | Combined filters returned the correct events. A combination with no results showed the empty state with a working Clear filters button. | D8.png | 29/12/2026 |
 | D9 | Pass | The event page showed the poster, title, category, description, date, time, venue, address, price and organiser. | D9.png | 29/12/2026 |
-| D10 | Not run | Needs an internet connection for Google Maps and WhatsApp. To be run later. | | |
-| D11 | Not run | Not yet run. | | |
-| D12 | Not run | Not yet run. | | |
-| D13 | Pass | Opening an event three times as a guest counted one view. Opening it as its owner counted none. | D13.png (add a screenshot of My events showing the view count) | 29/12/2026 |
+| D10 | Pass | Purchase ticket, Open in maps and Share each opened the right place in a new tab. Share opened WhatsApp with the event title and link. | D10-1.png, D10-2.png | 30/12/2026 |
+| D11 | Pass | A cancelled event stayed in browse with a Cancelled tag. With `cancelled_at` set to 25 hours ago it left browse but could still be opened by its link, with a Cancelled banner. | D11.png | 30/12/2026 |
+| D12 | Pass | With `end_datetime` set to a day before today, loading a page changed the status to archived and the event left browse. Its link showed an Archived banner. | D12.png | 30/12/2026 |
+| D13 | Pass | Opening an event three times as a guest counted one view. Opening it as its owner counted none. | D13.png | 29/12/2026 |
 | D14 | Pass | Logged in as attA, events in attA's interests carried "Matches your interests". | D14.png | 29/12/2026 |
-| D15 | Not run | Not yet run. | | |
-| D16 | Not run | Not yet run. | | |
-| D17 | Not run | Not yet run. | | |
-| D18 | Not run | Not yet run. | | |
-| D19 | Not run | Not yet run. | | |
+| D15 | Pass | The event page showed similar events from the same category, and the event itself was not in the list. | D15.png | 30/12/2026 |
+| D16 | Pass | The page source of a public event contained the og:title, og:description and og:image tags. | D16.png | 30/12/2026 |
+| D17 | Pass | With more than 12 published events, Load more showed the next events and the selected filters were kept. | D17-1.png, D17-2.png | 30/12/2026 |
+| D18 | Pass | An event created for 7:00 PM was stored and shown as 7:00 PM. SELECT NOW() returned 2026-12-30 14:04:29, which matched the computer clock (2:05 pm, Windhoek time) in the same screenshot, so the database and the waiting times use the correct time zone. | D18.png | 30/12/2026 |
+| D19 | Pass | The title with an apostrophe and ampersand and the accented characters were stored and shown exactly on the card, the event page and the admin review page. | D19.png | 30/12/2026 |
 
 
 ### 6.5 E. Attendee Features
@@ -549,7 +549,7 @@ Every Fail gets a line here. Status is open, fixed, retested or known issue.
 | DEF-001 | C1, C2 | High | Opening a pending event in admin review gave a fatal error, "Call to undefined function price_label()" at admin_review.php line 47. The page stopped before the Approve and Reject buttons, so the admin could not approve or reject any listing. Cause: admin_review.php did not include src/Helpers/events.php. | fixed | 22/12/2026 | 22/12/2026 |
 | DEF-002 | A5 | Low | Typing or pasting more than 72 characters into a password field silently cuts the text at 72, with no warning. The message about the 72-character limit is never shown to the user. Planned fix: remove maxlength="72" from the new-password fields so the server message appears. | open | 23/12/2026 | |
 | DEF-003 | B7 | Low | When a ticket or video link has no https, the form refuses it but does not tell the user clearly what to fix. Planned fix: add a hint under both link fields, "Must start with https://", and show errors next to the field. | open || DEF-004 | B14 | Low | Editing the title, category, description or poster of a published event hides it until it is approved, but the only warning is the notice above the form, which is easy to miss. Planned fix: ask for confirmation before saving such a change. | open | 23/12/2026 | |
-| DEF-005 |  |  |  |  |  |  |
+| DEF-005 | D6 | Medium | In the browse filters, choosing "Pick a date" and typing a year reloads the page after the first digit, so a full year such as 2026 cannot be entered. Cause: index.php submits the form on every change of the date field, and the browser reports a valid date as soon as the first year digit is typed (year 0002). Planned fix: only submit when the year is 2000 or later. | open | 29/12/2026 | |
 | DEF-006 |  |  |  |  |  |  |
 
 
