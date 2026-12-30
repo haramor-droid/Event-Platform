@@ -1,8 +1,17 @@
 <?php
+/**
+ * Event helper functions.
+ *
+ * Handles event form defaults, input sanitising, server-side validation,
+ * database formatting, status/change comparison, editable vs locked fields,
+ * and profile-completeness/error-field helpers.
+ */
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/towns.php';
-require_once __DIR__ . '/../Helpers/events.php';
 
+/**
+ * Empty form values used when creating a new event or resetting the form.
+ */
 function event_defaults(): array {
   return [
     'title' => '', 'category_id' => 0, 'description' => '',
@@ -13,6 +22,10 @@ function event_defaults(): array {
   ];
 }
 
+/**
+ * Read and trim all expected event form fields from $_POST.
+ * Uses post_str() to avoid notices if a field is missing.
+ */
 function event_input_from_post(): array {
   return [
     'title'       => trim(post_str('title')),
@@ -34,13 +47,21 @@ function event_input_from_post(): array {
   ];
 }
 
+/**
+ * Check that a URL is at most 500 chars, starts with http:// or https://,
+ * and passes PHP's URL filter (prevents javascript: or malformed links).
+ */
 function valid_http_url(string $u): bool {
   return mb_strlen($u) <= 500
     && preg_match('#^https?://#i', $u) === 1
     && filter_var($u, FILTER_VALIDATE_URL) !== false;
 }
 
-// "80", "80.5" or "80,50" become "80.00"; anything else becomes null
+/**
+ * Normalise a money input into DECIMAL(10,2) format.
+ * Accepts "80", "80.5" or "80,50" and returns "80.00" / "80.50".
+ * Returns null if the value is not a valid non-negative amount.
+ */
 function parse_money(string $s): ?string {
   $s = str_replace([' ', ','], ['', '.'], trim($s));
   if (!preg_match('/^\d{1,8}(\.\d{1,2})?$/', $s)) {
@@ -49,6 +70,17 @@ function parse_money(string $s): ?string {
   return number_format((float) $s, 2, '.', '');
 }
 
+/**
+ * Validate an event form submission against business rules.
+ *
+ * On success, adds derived DB-ready values to $f:
+ *   - start_datetime / end_datetime (Y-m-d H:i:00 in Africa/Windhoek)
+ *   - price_min_db / price_max_db (null or decimal string)
+ *
+ * $originalStart allows an existing event's unchanged past start date when editing.
+ *
+ * @return string Empty string if valid, otherwise the first error message.
+ */
 function validate_event(array &$f, array $validCategoryIds, ?string $originalStart = null): string {
   if ($f['title'] === '' || mb_strlen($f['title']) > 200) {
     return 'Please enter a title (max 200 characters).';
@@ -78,22 +110,23 @@ function validate_event(array &$f, array $validCategoryIds, ?string $originalSta
     return 'The ticket note is too long (max 300 characters).';
   }
 
-  // Dates and times, Africa/Windhoek (BR-13)
+  // Dates and times are interpreted in Namibia time (Africa/Windhoek, BR-13).
   $tz        = new DateTimeZone('Africa/Windhoek');
   $startText = $f['start_date'] . ' ' . $f['start_time'];
   $endText   = $f['end_date'] . ' ' . $f['end_time'];
   $start = DateTimeImmutable::createFromFormat('!Y-m-d H:i', $startText, $tz);
   $end   = DateTimeImmutable::createFromFormat('!Y-m-d H:i', $endText, $tz);
 
+  // Ensure both dates parsed properly and match the exact format expected.
   if (!$start || !$end
       || $start->format('Y-m-d H:i') !== $startText
       || $end->format('Y-m-d H:i') !== $endText) {
     return 'Please enter valid start and end dates and times.';
   }
-  
-  // FIX 1: Moved this line AFTER the check to make sure $start is valid
+
+  // Compare candidate start with original when editing so an unchanged past date is allowed.
   $candidate = $start->format('Y-m-d H:i:00');
-   
+
   if ($start < new DateTimeImmutable('now', $tz) && $candidate !== $originalStart) {
     return 'The start date and time cannot be in the past.';
   }
@@ -103,7 +136,10 @@ function validate_event(array &$f, array $validCategoryIds, ?string $originalSta
   $f['start_datetime'] = $start->format('Y-m-d H:i:00');
   $f['end_datetime']   = $end->format('Y-m-d H:i:00');
 
-  // Price (BR-20); the database CHECK rule expects exactly these combinations
+  // Price rules (BR-20) must match the DB CHECK constraint:
+  //   free   -> both null
+  //   amount -> min only (> 0), max null
+  //   range  -> both present, max >= min
   $min = parse_money($f['price_min']);
   $max = parse_money($f['price_max']);
 
@@ -129,6 +165,10 @@ function validate_event(array &$f, array $validCategoryIds, ?string $originalSta
   return '';
 }
 
+/**
+ * Convert a database event row into the values expected by event_form.php.
+ * Splits DATETIME columns into separate date (YYYY-MM-DD) and time (HH:MM) strings.
+ */
 function event_form_values(array $row): array {
   return [
     'title'       => (string) $row['title'],
@@ -150,6 +190,9 @@ function event_form_values(array $row): array {
   ];
 }
 
+/**
+ * Human-readable price label: "Free", "N$80.00", or "N$50.00 to N$120.00".
+ */
 function price_label(string $type, $min, $max): string {
   if ($type === 'free') return 'Free';
   $lo = 'N$' . number_format((float) $min, 2, '.', '');
@@ -157,29 +200,47 @@ function price_label(string $type, $min, $max): string {
   return $lo . ' to N$' . number_format((float) $max, 2, '.', '');
 }
 
+/**
+ * Fetch one event only if it belongs to the given organiser (prevents IDOR edits).
+ */
 function event_get_for_organiser(PDO $pdo, int $eventId, int $organiserId): ?array {
   $stmt = $pdo->prepare('SELECT * FROM events WHERE event_id = ? AND organiser_id = ?');
   $stmt->execute([$eventId, $organiserId]);
   return $stmt->fetch() ?: null;
 }
 
-function event_snapshot(PDO $pdo, int $eventId): ?array{
-  $stmt=$pdo->prepare('SELECT title, category_id, description, poster_path FROM event_approved_versions WHERE event_id=?');
+/**
+ * Fetch the approved baseline of the four locked fields for an event (SYS-02).
+ */
+function event_snapshot(PDO $pdo, int $eventId): ?array {
+  $stmt = $pdo->prepare(
+    'SELECT title, category_id, description, poster_path
+     FROM event_approved_versions WHERE event_id = ?'
+  );
   $stmt->execute([$eventId]);
   return $stmt->fetch() ?: null;
 }
 
-// FIX 2: Changed moderation_action to moderation_actions and cleaned up quotes
+/**
+ * Return the latest rejection/removal reason recorded by an admin, if any.
+ */
 function event_latest_reason(PDO $pdo, int $eventId): ?string {
-  $stmt = $pdo->prepare("SELECT reason FROM moderation_actions 
-                         WHERE event_id = ? AND action_type IN ('reject', 'remove') 
-                         ORDER BY created_at DESC, action_id DESC LIMIT 1");
+  $stmt = $pdo->prepare(
+    "SELECT reason FROM moderation_actions
+     WHERE event_id = ? AND action_type IN ('reject', 'remove')
+     ORDER BY created_at DESC, action_id DESC LIMIT 1"
+  );
   $stmt->execute([$eventId]);
   $reason = $stmt->fetchColumn();
-  return ($reason === false || $reason === null || $reason === '') ? null : (string) $reason;
+  return ($reason === false || $reason === null || $reason === '')
+    ? null
+    : (string) $reason;
 }
 
-// FIX 3: Removed $f['poster_path'] and restored $newPoster check
+/**
+ * Determine whether an edit touched any locked field (poster, title, category, description).
+ * If true, the published event must return to Pending Approval (BR-07).
+ */
 function event_locked_changed(array $baseline, array $f, ?string $newPoster): bool {
   return $newPoster !== null
     || (string) $baseline['title'] !== $f['title']
@@ -187,6 +248,11 @@ function event_locked_changed(array $baseline, array $f, ?string $newPoster): bo
     || (string) $baseline['description'] !== $f['description'];
 }
 
+/**
+ * Compare old vs new editable fields and return changed fields as:
+ *   field_name => [old_value, new_value]
+ * Used for event_change_log and saver notifications (BR-06, BR-08, SYS-03).
+ */
 function event_editable_changes(array $old, array $f): array {
   $new = [
     'venue_name'     => $f['venue_name'],
@@ -220,20 +286,28 @@ function event_editable_changes(array $old, array $f): array {
   return $changes;
 }
 
+/**
+ * Save an event edit, applying state rules, row locking, audit logging,
+ * saver notifications, and old poster cleanup.
+ *
+ * $action: draft | submit | resubmit | save
+ * Returns [bool ok, string message].
+ */
 function event_update(PDO $pdo, array $old, array $f, ?string $newPoster, string $action, int $userId): array {
-  $eventId     = (int) $old['event_id']; 
+  $eventId     = (int) $old['event_id'];
   $organiserId = (int) $old['organiser_id'];
   $oldStatus   = (string) $old['status'];
   $now         = event_now();
   $snapshot    = event_snapshot($pdo, $eventId);
   $baseline    = $snapshot ?? $old;
-  
+
   $status      = $oldStatus;
   $submittedAt = $old['submitted_at'];
   $text        = 'Changes saved.';
   $lockedHit   = false;
-  
-  switch($action){
+
+  // Decide the resulting status and message from the requested action.
+  switch ($action) {
     case 'draft':
       $status = 'draft';
       $text = 'Draft saved.';
@@ -245,9 +319,10 @@ function event_update(PDO $pdo, array $old, array $f, ?string $newPoster, string
       $text = 'Submitted for approval. We aim to review it within 24 hours.';
       break;
     case 'save':
-      if($oldStatus === 'published'){
+      if ($oldStatus === 'published') {
         $lockedHit = event_locked_changed($baseline, $f, $newPoster);
-        if ($lockedHit){
+        if ($lockedHit) {
+          // Locked field changed -> hide from public and send back for review.
           $status = 'pending';
           $submittedAt = $now;
           $text = 'Saved. You changed the title, category, description or poster, so the event is '
@@ -261,6 +336,7 @@ function event_update(PDO $pdo, array $old, array $f, ?string $newPoster, string
       return [false, 'Unknown action.'];
   }
 
+  // Only published edits are diffed/logged/notified (BR-08).
   $changes = $oldStatus === 'published' ? event_editable_changes($old, $f) : [];
   if ($oldStatus === 'published' && !$lockedHit && !$changes) {
     return [true, 'No changes were made.'];
@@ -269,7 +345,7 @@ function event_update(PDO $pdo, array $old, array $f, ?string $newPoster, string
   try {
     $pdo->beginTransaction();
 
-    // FIX 4: Added missing '=' sign here
+    // Lock the row and ensure status didn't change while the organiser was editing.
     $lock = $pdo->prepare('SELECT status FROM events WHERE event_id = ? AND organiser_id = ? FOR UPDATE');
     $lock->execute([$eventId, $organiserId]);
     if ($lock->fetchColumn() !== $oldStatus) {
@@ -277,6 +353,7 @@ function event_update(PDO $pdo, array $old, array $f, ?string $newPoster, string
       return [false, 'This event was changed while you were editing it. Please open it again.'];
     }
 
+    // Update the event record.
     $up = $pdo->prepare(
       'UPDATE events SET category_id = ?, title = ?, description = ?, poster_path = ?,
               video_url = ?, venue_name = ?, address = ?, town = ?,
@@ -284,7 +361,6 @@ function event_update(PDO $pdo, array $old, array $f, ?string $newPoster, string
               start_datetime = ?, end_datetime = ?, status = ?, submitted_at = ?
        WHERE event_id = ? AND organiser_id = ?'
     );
-    
     $up->execute([
       $f['category_id'], $f['title'], $f['description'], $newPoster ?? $old['poster_path'],
       $f['video_url'] === '' ? null : $f['video_url'],
@@ -296,6 +372,7 @@ function event_update(PDO $pdo, array $old, array $f, ?string $newPoster, string
       $eventId, $organiserId,
     ]);
 
+    // Write one log row per changed editable field (SYS-03).
     if ($changes) {
       $log = $pdo->prepare(
         'INSERT INTO event_change_log (event_id, changed_by, field_name, old_value, new_value)
@@ -306,7 +383,7 @@ function event_update(PDO $pdo, array $old, array $f, ?string $newPoster, string
       }
     }
 
-    // FIX 5: Added the missing end of the function (Commit, Catch, Cleanup, Return)
+    // Notify savers/calendar users only for location or date/time changes on published events.
     if ($status === 'published' && $changes) {
       $parts = [];
       if (array_intersect_key($changes, array_flip(['venue_name', 'address', 'town']))) {
@@ -328,9 +405,44 @@ function event_update(PDO $pdo, array $old, array $f, ?string $newPoster, string
     throw $e;
   }
 
+  // Delete the old poster if replaced, unless it is still the approved snapshot.
   if ($newPoster !== null && $old['poster_path'] && $old['poster_path'] !== ($snapshot['poster_path'] ?? null)) {
     delete_poster($old['poster_path']);
   }
-  
+
   return [true, $text];
+}
+
+/**
+ * Organisation profile completeness check.
+ * Organisers must fill in a description and contact email before submitting events.
+ */
+function organisation_profile_complete(PDO $pdo, int $organiserId): bool {
+  $stmt = $pdo->prepare('SELECT description, contact_email FROM organiser_profiles WHERE organiser_id = ?');
+  $stmt->execute([$organiserId]);
+  $r = $stmt->fetch();
+  return $r && trim((string) $r['description']) !== '' && trim((string) $r['contact_email']) !== '';
+}
+
+const PROFILE_INCOMPLETE_MSG =
+  'Please complete your organisation profile (description and contact email) before submitting an event.';
+
+/**
+ * Map a validation error message back to the HTML input ID it belongs to.
+ * Lets the form highlight the specific field that failed validation.
+ */
+function event_error_field(string $message): string {
+  $map = [
+    'ticket link' => 'ticket_url', 'video' => 'video_url', 'note' => 'ticket_note',
+    'title' => 'title', 'category' => 'category_id', 'description' => 'description',
+    'poster' => 'poster', 'venue' => 'venue_name', 'address' => 'address', 'town' => 'town',
+    'valid start' => 'start_date', 'in the past' => 'start_date', 'cannot end' => 'end_date',
+    'price' => 'price_min', 'amount' => 'price_min',
+  ];
+  foreach ($map as $needle => $id) {
+    if (stripos($message, $needle) !== false) {
+      return $id;
+    }
+  }
+  return '';
 }
