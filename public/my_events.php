@@ -1,12 +1,28 @@
 <?php
+/**
+ * Organiser "My events" dashboard (public/my_events.php).
+ *
+ * Route: logged-in organiser only.
+ *
+ * Shows:
+ * - weekly engagement totals (views, saves, calendar adds)
+ * - status filter chips (Active, All, Draft, Pending, Published, Rejected, Cancelled, Removed, Archived)
+ * - paginated list of the organiser's events with status-specific details and actions
+ * - links to Create Event, Edit Event, and profile completion prompt
+ *
+ * Also runs due-event archiving on page load (SYS-01).
+ */
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../src/Helpers/auth.php';
 require_once __DIR__ . '/../src/Helpers/format.php';
+require_once __DIR__ . '/../src/Helpers/events.php';
 require_once __DIR__ . '/../src/Models/Event.php';
-
 require_once __DIR__ . '/../src/Models/Discovery.php';
+
+// Archive published/cancelled events whose end date has passed (SYS-01 / BR-02).
 archive_due_events($pdo);
 
+// Only organisers may access this dashboard.
 $user        = require_role($pdo, 'organiser');
 $organiserId = current_organiser_id($pdo, (int) $user['user_id']);
 if ($organiserId === null) {
@@ -14,28 +30,34 @@ if ($organiserId === null) {
   exit('Organisation profile not found.');
 }
 
+// Allowed status filters. 'active' means everything except archived (default).
 $statuses = ['draft', 'pending', 'published', 'rejected', 'cancelled', 'removed', 'archived'];
-$filter   = $_GET['status'] ?? 'all';
-if (!is_string($filter) || ($filter !== 'all' && !in_array($filter, $statuses, true))) {
-  $filter = 'all';
+$filter   = $_GET['status'] ?? 'active';
+if (!is_string($filter) || !in_array($filter, array_merge(['all', 'active'], $statuses), true)) {
+  $filter = 'active';
 }
 $limit = max(10, min(200, (int) ($_GET['limit'] ?? 10)));
 
+// Status counts for chip labels and total count.
 $counts  = event_status_counts($pdo, $organiserId);
 $total   = array_sum($counts);
+
+// Fetch limit + 1 rows to detect whether a "Load more" link is needed.
+// 'all' passes null to include archived; otherwise the selected status (or 'active') is passed.
 $rows    = events_for_organiser($pdo, $organiserId, $filter === 'all' ? null : $filter, $limit + 1);
 $hasMore = count($rows) > $limit;
 $rows    = array_slice($rows, 0, $limit);
 
+// Weekly stats, organiser name, and profile completion status.
 $stats = organiser_week_stats($pdo, $organiserId);
 $org   = organiser_summary($pdo, $organiserId);
-$profileIncomplete = trim((string) ($org['description'] ?? '')) === ''
-  || (trim((string) ($org['contact_email'] ?? '')) === '' && trim((string) ($org['contact_phone'] ?? '')) === '');
+$profileIncomplete = !organisation_profile_complete($pdo, $organiserId);
 
 $now = event_now();
 $ok  = flash_take('event');
 $err = flash_take('event_error');
 
+// Badge label and Bootstrap colour for each status.
 $badge = [
   'draft'     => ['Draft',     'text-bg-secondary'],
   'pending'   => ['Pending',   'text-bg-warning'],
@@ -46,7 +68,10 @@ $badge = [
   'archived'  => ['Archived',  'text-bg-light border'],
 ];
 
-// A small POST form for actions that change data (with an optional confirmation)
+/**
+ * Render a small inline POST form for lifecycle actions (delete, cancel, undo, reuse).
+ * Includes CSRF token, event_id, action, and an optional JS confirm prompt.
+ */
 function action_form(int $id, string $action, string $label, string $confirm = ''): void { ?>
   <form method="post" action="event_action.php" class="d-inline"
         <?= $confirm !== '' ? 'onsubmit="return confirm(' . htmlspecialchars(json_encode($confirm), ENT_QUOTES) . ')"' : '' ?>>
@@ -68,6 +93,7 @@ require __DIR__ . '/../src/Views/header.php';
 <?php if ($ok): ?><div class="alert alert-success" role="status"><?= htmlspecialchars($ok) ?></div><?php endif; ?>
 <?php if ($err): ?><div class="alert alert-danger" role="alert"><?= htmlspecialchars($err) ?></div><?php endif; ?>
 
+<!-- Weekly engagement stats (OR-16) -->
 <div class="row g-2 mb-3 text-center">
   <div class="col-4"><div class="border rounded p-2">
     <div class="h5 mb-0"><?= (int) $stats['views'] ?></div><div class="small text-muted">views this week</div></div></div>
@@ -77,9 +103,11 @@ require __DIR__ . '/../src/Views/header.php';
     <div class="h5 mb-0"><?= (int) $stats['calendar_adds'] ?></div><div class="small text-muted">calendar adds</div></div></div>
 </div>
 
+<!-- Status filter chips: Active first, then All, then each status -->
 <nav aria-label="Filter events by status" class="d-flex flex-wrap gap-2 mb-3">
   <?php
-    $chips = ['all' => 'All (' . $total . ')'];
+    $chips = ['active' => 'Active (' . ($total - (int) ($counts['archived'] ?? 0)) . ')',
+              'all' => 'All (' . $total . ')'];
     foreach ($statuses as $s) {
       $chips[$s] = ucfirst($s) . ' (' . (int) ($counts[$s] ?? 0) . ')';
     }
@@ -97,6 +125,7 @@ require __DIR__ . '/../src/Views/header.php';
   <p class="text-muted"><?= $total === 0 ? "You haven't created an event yet." : 'No events with this status.' ?></p>
 <?php endif; ?>
 
+<!-- One card per event -->
 <?php foreach ($rows as $r):
   $id = (int) $r['event_id'];
   [$label, $cls] = $badge[$r['status']];
@@ -120,6 +149,7 @@ require __DIR__ . '/../src/Views/header.php';
         <?= fmt_date($r['start_datetime']) ?> · <?= fmt_time($r['start_datetime']) ?> · <?= htmlspecialchars($r['town']) ?>
       </div>
 
+      <!-- Status-specific information line -->
       <div class="small text-muted mb-2">
         <?php switch ($r['status']):
           case 'draft':     echo 'Not submitted yet'; break;
@@ -135,6 +165,7 @@ require __DIR__ . '/../src/Views/header.php';
         endswitch; ?>
       </div>
 
+      <!-- Status-specific action buttons -->
       <div class="d-flex flex-wrap gap-2">
         <?php switch ($r['status']):
           case 'draft': ?>
@@ -157,6 +188,7 @@ require __DIR__ . '/../src/Views/header.php';
             <?php if ($r['end_datetime'] >= $now) { action_form($id, 'undo', 'Undo cancellation'); } break;
           case 'archived': ?>
             <a class="btn btn-dark btn-sm" href="event.php?id=<?= $id ?>">View</a>
+            <?php action_form($id, 'reuse', 'Reuse as new draft', 'Create a new draft from this event?'); ?>
             <?php break;
         endswitch; ?>
       </div>
